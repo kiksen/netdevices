@@ -1,0 +1,24 @@
+[project]
+name = "adapter"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Christian Knoblauch", email = "christian.knoblauch@gmx.de" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.168.3",
+    "httpx2>=2.18.1",
+    "lxml>=6.2.1",
+]
+
+[project.scripts]
+adapter = "adapter:main"
+
+[tool.fastapi]
+entrypoint = "adapter.main:app"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
