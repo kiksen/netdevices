@@ -1,11 +1,14 @@
 """Netzwerkgeräte-Demo ohne Gerätekommunikation (nur Standardbibliothek, ab Python 3.11)."""
 
+import os
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal, Self
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
+
+from ncclient import manager
 
 NC_URI = "urn:ietf:params:xml:ns:netconf:base:1.0"
 IF_URI = "urn:ietf:params:xml:ns:yang:ietf-interfaces"
@@ -376,7 +379,14 @@ def report(name: str, device: Device) -> None:
 
 
 def main() -> None:
-    xe_session = NcclientSession(FakeIosXe().connect, host="192.0.2.1", port=830)
+    xe_session = NcclientSession(
+        manager.connect,
+        host=os.environ["IOSXE_HOST"],
+        port=830,
+        username=os.environ["IOSXE_USER"],
+        password=os.environ["IOSXE_PASSWORD"],
+        device_params={"name": "iosxe"},
+    )
     old_session = NcclientSession(FakeIosLegacy().connect, host="192.0.2.2", port=22)
     forti_session = HttpxSession(
         FakeHttpClient,
