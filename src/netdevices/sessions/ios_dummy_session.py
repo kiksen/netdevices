@@ -1,22 +1,30 @@
+"""Dummy IOS session that answers without a device."""
+
 from typing import Any
 
 
 class IosDummySession:
-    def __init__(self, **params: Any) -> None:
-        self._params = params
-        self._conn: Any = None
+    """Async stand-in for a real IOS session."""
 
-    def open(self) -> None:
+    def __init__(self, **params: Any) -> None:
+        """Store the connection parameters."""
+        self._params = params
+
+    async def open(self) -> None:
+        """Pretend to connect."""
         print("IosDummySession is now open!")
 
-    def close(self) -> None:
+    async def close(self) -> None:
+        """Pretend to disconnect."""
         print("IosDummySession is now closed")
 
-    def get_config(self) -> Any:
+    async def get_config(self) -> str:
+        """Return a dummy configuration."""
         return "get_config: is some ios dummy config dude!"
 
-    def get(self, subtree: str) -> Any:
+    async def get(self, subtree: str) -> str:
+        """Return dummy data, ignoring the filter."""
         return "get_config: is some ios dummy config dude!"
 
-    def edit_config(self, config: str) -> None:
-        pass
+    async def edit_config(self, config: str) -> None:
+        """Ignore the configuration snippet."""

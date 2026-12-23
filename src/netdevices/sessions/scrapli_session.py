@@ -1,35 +1,78 @@
-from typing import Any
+"""NETCONF session based on the NETCONF driver shipped with scrapli."""
 
-from scrapli_netconf.driver import NetconfDriver
+from typing import Final
+from xml.etree import ElementTree as ET
 
-NC_DATA = "{urn:ietf:params:xml:ns:netconf:base:1.0}data"
+from scrapli import AuthOptions, Netconf
+from scrapli.netconf import DatastoreType, FilterType
+from scrapli.netconf_result import Result
+
+NC_DATA: Final = "{urn:ietf:params:xml:ns:netconf:base:1.0}data"
+
+
+class ScrapliSessionError(Exception):
+    """Raised if the session is not open or the device rejects an RPC."""
 
 
 class ScrapliSession:
-    def __init__(self, **params: Any) -> None:
-        self._params = params
-        self._conn: Any = None
+    """Async NETCONF session to a single device."""
 
-    def open(self) -> None:
-        if self._conn is None or not self._conn.isalive():
-            conn = NetconfDriver(**self._params)
-            conn.open()
+    def __init__(
+        self, host: str, username: str, password: str, port: int = 830
+    ) -> None:
+        """Store the connection parameters without connecting."""
+        self._host: str = host
+        self._port: int = port
+        self._auth: AuthOptions = AuthOptions(username=username, password=password)
+        self._conn: Netconf | None = None
+
+    async def open(self) -> None:
+        """Connect to the device, unless a connection already exists."""
+        if self._conn is None:
+            conn = Netconf(self._host, port=self._port, auth_options=self._auth)
+            await conn.open_async()
             self._conn = conn
 
-    def close(self) -> None:
+    async def close(self) -> None:
+        """Close the connection, if there is one."""
         if self._conn is not None:
-            self._conn.close()
-            self._conn = None
+            conn, self._conn = self._conn, None
+            await conn.close_async()
 
-    def _data(self, response: Any) -> Any:
-        response.raise_for_status()
-        return response.xml_result.find(NC_DATA)
+    def _connection(self) -> Netconf:
+        """Return the open connection or raise."""
+        if self._conn is None:
+            raise ScrapliSessionError(f"session to {self._host} is not open")
+        return self._conn
 
-    def get_config(self) -> Any:
-        return self._data(self._conn.get_config(source="running"))
+    def _check(self, result: Result) -> Result:
+        """Raise if the device answered with an RPC error."""
+        if result.failed:
+            raise ScrapliSessionError(
+                f"RPC to {self._host} failed: {result.rpc_errors}"
+            )
+        return result
 
-    def get(self, subtree: str) -> Any:
-        return self._data(self._conn.get(filter_=subtree, filter_type="subtree"))
+    def _data(self, result: Result) -> ET.Element | None:
+        """Return the <data> element of a successful reply."""
+        root = ET.fromstring(self._check(result).result)
+        return root.find(NC_DATA)
 
-    def edit_config(self, config: str) -> None:
-        self._conn.edit_config(config=config, target="running").raise_for_status()
+    async def get_config(self) -> ET.Element | None:
+        """Return the running configuration."""
+        conn = self._connection()
+        return self._data(await conn.get_config_async(source=DatastoreType.RUNNING))
+
+    async def get(self, subtree: str) -> ET.Element | None:
+        """Return the data matching a subtree filter."""
+        conn = self._connection()
+        return self._data(
+            await conn.get_async(filter_=subtree, filter_type=FilterType.SUBTREE)
+        )
+
+    async def edit_config(self, config: str) -> None:
+        """Apply a configuration snippet to the running datastore."""
+        conn = self._connection()
+        self._check(
+            await conn.edit_config_async(config=config, target=DatastoreType.RUNNING)
+        )

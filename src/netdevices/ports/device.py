@@ -10,22 +10,22 @@ class NetconfSession:
 
 class DeviceConnect(ABC):
     @abstractmethod
-    def open(self) -> None: ...
+    async def open(self) -> None: ...
 
     @abstractmethod
-    def close(self) -> None: ...
+    async def close(self) -> None: ...
 
-    def __enter__(self) -> Self:
-        self.open()
+    async def __enter__(self) -> Self:
+        await self.open()
         return self
 
-    def __exit__(self, *exc: object) -> None:
-        self.close()
+    async def __exit__(self, *exc: object) -> None:
+        await self.close()
 
     @abstractmethod
-    def get_neighbours(self) -> dict[str, str]: ...
+    async def get_neighbours(self) -> dict[str, str]: ...
 
 
 class DeviceConnectEdit(DeviceConnect):
     @abstractmethod
-    def edit_interface(self, interface_name: str, config: str) -> bool: ...
+    async def edit_interface(self, interface_name: str, config: str) -> bool: ...

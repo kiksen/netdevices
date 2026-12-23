@@ -1,18 +1,18 @@
-from ..ports.device import DeviceConnect
+from ..ports.device import DeviceConnectEdit
 
 
-class CiscoIOSXE(DeviceConnect):
-    def open(self):
+class CiscoIOSXE(DeviceConnectEdit):
+    async def open(self):
         print("Cisco IOS-XE opend")
 
-    def close(self):
+    async def close(self):
         print("Cisco IOS-XE closed")
 
-    def edit_interface(self, interface_name: str, config: str) -> bool:
+    async def edit_interface(self, interface_name: str, config: str) -> bool:
 
         print(f"Cisco IOS-XE - Editing ios interface {interface_name}")
 
         return True
 
-    def get_neighbours(self) -> dict[str, str]:
+    async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbar": "hier und dort im schönen iOS-XE"}
