@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "httpx2>=2.18.1",
+    "rich>=15.0.0",
     "scrapli>=2026.11.12",
 ]
 

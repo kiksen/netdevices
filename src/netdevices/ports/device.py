@@ -15,11 +15,11 @@ class DeviceConnect(ABC):
     @abstractmethod
     async def close(self) -> None: ...
 
-    async def __enter__(self) -> Self:
+    async def __aenter__(self) -> Self:
         await self.open()
         return self
 
-    async def __exit__(self, *exc: object) -> None:
+    async def __aexit__(self, *exc: object) -> None:
         await self.close()
 
     @abstractmethod

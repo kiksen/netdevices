@@ -14,9 +14,12 @@ class CiscoIOS(DeviceConnectEdit):
 
     async def edit_interface(self, interface_name: str, config: str) -> bool:
 
-        print(f"Cisco IOS - Editing ios interface {interface_name}")
-
+        await self._session.edit_config("edit interface")
         return True
 
     async def get_neighbours(self) -> dict[str, str]:
-        return {"Nachbar": "hier und dort im alten IOS"}
+        return await self._session.get_neighbours()
+
+    async def show(self, commands: list[str]) -> dict[str, str]:
+
+        return await self._session.show(commands)
