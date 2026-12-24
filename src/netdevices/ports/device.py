@@ -25,6 +25,9 @@ class DeviceConnect(ABC):
     @abstractmethod
     async def get_neighbours(self) -> dict[str, str]: ...
 
+    @abstractmethod
+    async def get_config(self) -> Any: ...
+
 
 class DeviceConnectEdit(DeviceConnect):
     @abstractmethod

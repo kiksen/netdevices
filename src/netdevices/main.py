@@ -1,22 +1,21 @@
 import asyncio
 
-from rich import print
-
-from netdevices.platforms.ios import CiscoIOS
-from netdevices.sessions.ios_dummy_session import IosDummySession
+from netdevices.platforms.iosxe import CiscoIOSXE
+from netdevices.sessions.scrapli_session import ScrapliSession
 
 
 async def main():
 
-    session = IosDummySession(host="123.123.123.123", port=22)
+    host = "devnetsandboxiosxec9k.cisco.com"
+    username = "christia"
+    password = "xxxxxxxxxxxxxx"
 
-    async with CiscoIOS(session) as device_connect:
-        cdpn = await device_connect.get_neighbours()
+    # session = IosDummySession(host="123.123.123.123", port=22)
+    session = ScrapliSession(host, username, password)
 
-        print("Nachbarn |", cdpn)
-
-        show_commands = await device_connect.show([""])
-        print("Show |", show_commands)
+    async with CiscoIOSXE(session) as device_connect:
+        text = await device_connect.get_config()
+        print(text)
 
 
 asyncio.run(main())
