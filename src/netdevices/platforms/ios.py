@@ -1,17 +1,17 @@
 from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
-from ..sessions.ios_dummy_session import IosDummySession
+from ..sessions.netconf_cli_session import NetconfCliSession
 
 
 class CiscoIOS(DeviceConnectEdit):
-    def __init__(self, session: IosDummySession):
+    def __init__(self, session: NetconfCliSession):
         self._session = session
 
     async def open(self) -> None:
-        print("Cisco IOS opend")
+        await self._session.open()
 
     async def close(self) -> None:
-        print("Cisco IOS closed")
+        await self._session.close()
 
     async def edit_interface(self, interface_name: str, config: str) -> bool:
 
