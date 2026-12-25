@@ -1,0 +1,60 @@
+"""NETCONF session for YANG modelled data."""
+
+from xml.dom import Node, minidom
+
+from scrapli.netconf import DatastoreType, FilterType
+
+from ..models.config import ConfigFormat, DeviceConfig
+from .netconf_session import NC_NS, BaseNetconfSession, NetconfSessionError
+
+
+def _strip_indentation(element: minidom.Element) -> None:
+    """Remove whitespace-only text between elements, keeping leaf values."""
+    children = list(element.childNodes)
+    elements = [c for c in children if c.nodeType == Node.ELEMENT_NODE]
+    if not elements:
+        return
+    for child in children:
+        if child.nodeType == Node.TEXT_NODE and not child.data.strip():
+            element.removeChild(child)
+    for child in elements:
+        _strip_indentation(child)
+
+
+def _pretty_data(reply: str) -> str:
+    """Return the <data> element of an <rpc-reply> as indented XML."""
+    root = minidom.parseString(reply).documentElement
+    if root is None or not (found := root.getElementsByTagNameNS(NC_NS, "data")):
+        raise NetconfSessionError("reply contains no <data> element")
+    data = found[0]
+    # Namespaces declared on <rpc-reply> would be lost together with it.
+    for name, value in root.attributes.items():
+        is_namespace = name == "xmlns" or name.startswith("xmlns:")
+        if is_namespace and not data.hasAttribute(name):
+            data.setAttribute(name, value)
+    _strip_indentation(data)
+    return data.toprettyxml(indent="  ")
+
+
+class NetconfYangSession(BaseNetconfSession):
+    """NETCONF session exchanging YANG modelled XML."""
+
+    async def get_config(self, source: str = "running") -> DeviceConfig:
+        """Return the running configuration as XML."""
+        conn = self._connection()
+        result = await conn.get_config_async(source=DatastoreType.RUNNING)
+        content = _pretty_data(self._check(result).result)
+        return DeviceConfig(ConfigFormat.XML, content)
+
+    async def get(self, subtree: str) -> str:
+        """Return the data matching a subtree filter as indented <data> XML."""
+        conn = self._connection()
+        result = await conn.get_async(filter_=subtree, filter_type=FilterType.SUBTREE)
+        return _pretty_data(self._check(result).result)
+
+    async def edit_config(self, config: str) -> None:
+        """Apply a configuration snippet to the running datastore."""
+        conn = self._connection()
+        self._check(
+            await conn.edit_config_async(config=config, target=DatastoreType.RUNNING)
+        )

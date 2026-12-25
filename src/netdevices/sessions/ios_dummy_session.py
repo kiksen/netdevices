@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from ..models.config import ConfigFormat, DeviceConfig
+
 
 class IosDummySession:
     """Async stand-in for a real IOS session."""
@@ -18,9 +20,11 @@ class IosDummySession:
         """Pretend to disconnect."""
         print("IosDummySession is now closed")
 
-    async def get_config(self) -> str:
+    async def get_config(self) -> DeviceConfig:
         """Return a dummy configuration."""
-        return "get_config: is some ios dummy config dude!"
+        return DeviceConfig(
+            ConfigFormat.CLI, "get_config: is some ios dummy config dude!"
+        )
 
     async def get(self, subtree: str) -> str:
         """Return dummy data, ignoring the filter."""

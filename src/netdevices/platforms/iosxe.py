@@ -1,17 +1,16 @@
-from typing import Any
-
+from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
-from ..sessions.scrapli_session import ScrapliSession
+from ..ports.session import ConfigSession
 
 
 class CiscoIOSXE(DeviceConnectEdit):
-    def __init__(self, session: ScrapliSession):
+    def __init__(self, session: ConfigSession) -> None:
         self._session = session
 
-    async def open(self):
+    async def open(self) -> None:
         await self._session.open()
 
-    async def close(self):
+    async def close(self) -> None:
         await self._session.close()
 
     async def edit_interface(self, interface_name: str, config: str) -> bool:
@@ -23,7 +22,6 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbar": "hier und dort im schönen iOS-XE"}
 
-    async def get_config(self) -> Any:
-        response = await self._session.get_config(source="running")
-        print(response)
-        return response
+    async def get_config(self) -> DeviceConfig:
+        """Return the running configuration."""
+        return await self._session.get_config()

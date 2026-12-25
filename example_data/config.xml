@@ -1,0 +1,2206 @@
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0" message-id="101">
+    <data>
+        <gnmi-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-gnmi-cfg">
+            <config>
+                <secure-enable>true</secure-enable>
+                <secure-tsname>TP-self-signed-176228621</secure-tsname>
+                <service>true</service>
+                <secure-password-auth>true</secure-password-auth>
+                <enable-gnoi>false</enable-gnoi>
+                <read-only>true</read-only>
+            </config>
+        </gnmi-cfg-data>
+        <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+            <version>17.15</version>
+            <memory>
+                <free>
+                    <low-watermark>
+                        <processor>74467</processor>
+                    </low-watermark>
+                </free>
+            </memory>
+            <service>
+                <internal/>
+                <password-encryption/>
+                <timestamps>
+                    <debug-config>
+                        <datetime>
+                            <msec/>
+                        </datetime>
+                    </debug-config>
+                    <log-config>
+                        <datetime>
+                            <msec/>
+                        </datetime>
+                    </log-config>
+                </timestamps>
+            </service>
+            <hostname>CAT9k_AO</hostname>
+            <enable>
+                <password>
+                    <type>7</type>
+                    <secret>0027421507545A545C7519</secret>
+                </password>
+            </enable>
+            <archive>
+                <log>
+                    <config>
+                        <hidekeys/>
+                    </config>
+                </log>
+            </archive>
+            <username>
+                <name>admin</name>
+                <privilege>15</privilege>
+                <password>
+                    <encryption>7</encryption>
+                    <password>0528571C22431F5B4A5142</password>
+                </password>
+            </username>
+            <vrf>
+                <definition>
+                    <name>Mgmt-vrf</name>
+                    <address-family>
+                        <ipv4/>
+                        <ipv6/>
+                    </address-family>
+                </definition>
+            </vrf>
+            <sampler>
+                <name>NETFLOW-SAMPLER</name>
+                <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-flow">
+                    <random>
+                        <number>1</number>
+                        <out-of>100</out-of>
+                    </random>
+                </mode>
+            </sampler>
+            <flow>
+                <record xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-flow">
+                    <name>NETFLOW-RECORD</name>
+                    <collect>
+                        <counter>
+                            <bytes>
+                                <long/>
+                            </bytes>
+                            <packets>
+                                <long/>
+                            </packets>
+                        </counter>
+                        <interface>
+                            <output/>
+                        </interface>
+                        <timestamp>
+                            <absolute>
+                                <first/>
+                                <last/>
+                            </absolute>
+                        </timestamp>
+                    </collect>
+                    <match>
+                        <interface>
+                            <input/>
+                        </interface>
+                        <ipv4>
+                            <destination>
+                                <address/>
+                            </destination>
+                            <source>
+                                <address/>
+                            </source>
+                        </ipv4>
+                        <transport>
+                            <destination-port/>
+                            <source-port/>
+                        </transport>
+                    </match>
+                </record>
+                <exporter xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-flow">
+                    <name>NETFLOW-EXPORTER</name>
+                    <destination>
+                        <ipdest>
+                            <ip>10.10.10.100</ip>
+                        </ipdest>
+                    </destination>
+                    <source>
+                        <Vlan>100</Vlan>
+                    </source>
+                    <template>
+                        <data>
+                            <timeout>60</timeout>
+                        </data>
+                    </template>
+                    <transport>
+                        <udp>2055</udp>
+                    </transport>
+                </exporter>
+                <monitor xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-flow">
+                    <name>NETFLOW-MONITOR</name>
+                    <cache>
+                        <timeout>
+                            <active>60</active>
+                            <inactive>15</inactive>
+                        </timeout>
+                    </cache>
+                    <description>flow monitor</description>
+                    <exporter>
+                        <name>NETFLOW-EXPORTER</name>
+                    </exporter>
+                    <record>
+                        <type>NETFLOW-RECORD</type>
+                    </record>
+                </monitor>
+            </flow>
+            <ip>
+                <domain>
+                    <lookup>false</lookup>
+                    <name-container>
+                        <name-no-vrf>lab.devnetsandbox.local</name-no-vrf>
+                    </name-container>
+                    <name>lab.devnetsandbox.local</name>
+                </domain>
+                <default-gateway>10.10.20.254</default-gateway>
+                <forward-protocol-v2>
+                    <nd>true</nd>
+                </forward-protocol-v2>
+                <forward-protocol>
+                    <protocol>nd</protocol>
+                </forward-protocol>
+                <route>
+                    <vrf>
+                        <name>Mgmt-vrf</name>
+                        <ip-route-interface-forwarding-list>
+                            <prefix>0.0.0.0</prefix>
+                            <mask>0.0.0.0</mask>
+                            <fwd-list>
+                                <fwd>10.10.20.254</fwd>
+                            </fwd-list>
+                        </ip-route-interface-forwarding-list>
+                    </vrf>
+                </route>
+                <ssh>
+                    <version>2</version>
+                    <bulk-mode>
+                        <window-size>131072</window-size>
+                    </bulk-mode>
+                </ssh>
+                <tcp>
+                    <mss>1280</mss>
+                    <window-size>212000</window-size>
+                    <ack-tuning/>
+                </tcp>
+                <http xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-http">
+                    <authentication>
+                        <aaa>
+                            <login-authentication>default</login-authentication>
+                        </aaa>
+                    </authentication>
+                    <server>true</server>
+                    <secure-server>true</secure-server>
+                </http>
+            </ip>
+            <vlan>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>1</id>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>2</id>
+                    <name>G-Guest-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>3</id>
+                    <name>Y-Yellow-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>4</id>
+                    <name>G-Gray-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>5</id>
+                    <name>W-ASE-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>10</id>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>14</id>
+                    <name>G-Refrigeration</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>15</id>
+                    <name>G-Video-Conferencing</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>16</id>
+                    <name>G-Redzone</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>18</id>
+                    <name>V-Smartwash</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>28</id>
+                    <name>V-Vendor-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>29</id>
+                    <name>Y-QA-Tablet</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>100</id>
+                    <name>B-Private-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>114</id>
+                    <name>G-DVR-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>210</id>
+                    <name>B-AvayaVoice-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>214</id>
+                    <name>G-Camera-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>215</id>
+                    <name>G-Door-Security</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>271</id>
+                    <name>B-Tablets-Network</name>
+                </vlan-list>
+                <vlan-list xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vlan">
+                    <id>293</id>
+                    <name>G-QA-Charm</name>
+                </vlan-list>
+            </vlan>
+            <policy>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>non-client-nrt-class</name>
+                    <prematch>match-any</prematch>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-default</name>
+                    <prematch>match-any</prematch>
+                    <description>EWLC control, EWLC data, Inter FED</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-data</name>
+                    <prematch>match-any</prematch>
+                    <description>ICMP redirect, ICMP_GEN and BROADCAST</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-dhcp-snooping</name>
+                    <prematch>match-any</prematch>
+                    <description>DHCP snooping</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-dot1x-auth</name>
+                    <prematch>match-any</prematch>
+                    <description>DOT1X Auth</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-forus</name>
+                    <prematch>match-any</prematch>
+                    <description>Forus Address resolution and Forus traffic</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-l2-control</name>
+                    <prematch>match-any</prematch>
+                    <description>L2 control</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-l2lvx-control</name>
+                    <prematch>match-any</prematch>
+                    <description>L2 LVX control packets</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-multicast</name>
+                    <prematch>match-any</prematch>
+                    <description>Transit Traffic and MCAST Data</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-multicast-end-station</name>
+                    <prematch>match-any</prematch>
+                    <description>MCAST END STATION</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-protocol-snooping</name>
+                    <prematch>match-any</prematch>
+                    <description>Protocol snooping</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-punt-webauth</name>
+                    <prematch>match-any</prematch>
+                    <description>Punt Webauth</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-routing-control</name>
+                    <prematch>match-any</prematch>
+                    <description>Routing control and Low Latency</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-stackwise-virt-control</name>
+                    <prematch>match-any</prematch>
+                    <description>Stackwise Virtual</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-sw-forward</name>
+                    <prematch>match-any</prematch>
+                    <description>Sw forwarding, L2 LVX data, LOGGING</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-sys-data</name>
+                    <prematch>match-any</prematch>
+                    <description>Learning cache ovfl, High Rate App, Exception, EGR Exception, NFL SAMPLED DATA, RPF Failed</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-system-critical</name>
+                    <prematch>match-any</prematch>
+                    <description>System Critical and Gold Pkt</description>
+                </class-map>
+                <class-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-police-topology-control</name>
+                    <prematch>match-any</prematch>
+                    <description>Topology control</description>
+                </class-map>
+                <policy-map xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <name>system-cpp-policy</name>
+                </policy-map>
+            </policy>
+            <interface>
+                <GigabitEthernet>
+                    <name>0/0</name>
+                    <description>test interface</description>
+                    <vrf>
+                        <forwarding>Mgmt-vrf</forwarding>
+                    </vrf>
+                    <ip>
+                        <address>
+                            <primary>
+                                <address>10.10.20.66</address>
+                                <mask>255.255.255.0</mask>
+                            </primary>
+                        </address>
+                    </ip>
+                    <port-settings xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ethernet">
+                        <auto-negotiation>enable</auto-negotiation>
+                    </port-settings>
+                    <negotiation xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ethernet">
+                        <auto>true</auto>
+                    </negotiation>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/1</name>
+                    <switchport-config>
+                        <switchport>
+                            <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+                                <vlan>
+                                    <vlan>10</vlan>
+                                </vlan>
+                            </access>
+                        </switchport>
+                    </switchport-config>
+                    <switchport>
+                        <access xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-switch">
+                            <vlan>
+                                <vlan>10</vlan>
+                            </vlan>
+                        </access>
+                    </switchport>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/2</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/3</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/4</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/5</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/6</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/7</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <GigabitEthernet>
+                    <name>1/0/8</name>
+                    <shutdown/>
+                </GigabitEthernet>
+                <Vlan>
+                    <name>1</name>
+                </Vlan>
+                <Vlan>
+                    <name>10</name>
+                    <shutdown/>
+                </Vlan>
+            </interface>
+            <control-plane>
+                <service-policy xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-policy">
+                    <input>system-cpp-policy</input>
+                </service-policy>
+            </control-plane>
+            <logging>
+                <monitor-config>
+                    <common-config>
+                        <monitor>
+                            <severity>informational</severity>
+                        </monitor>
+                    </common-config>
+                </monitor-config>
+                <console-config>
+                    <common-config>
+                        <console>
+                            <severity>warnings</severity>
+                        </console>
+                    </common-config>
+                </console-config>
+                <host>
+                    <ipv4-host-list>
+                        <ipv4-host>10.10.10.200</ipv4-host>
+                    </ipv4-host-list>
+                </host>
+                <hostip>10.10.10.200</hostip>
+            </logging>
+            <aaa>
+                <new-model xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa"/>
+                <group xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+                    <server>
+                        <tacacsplus>
+                            <name>labtac</name>
+                            <server>
+                                <name>
+                                    <name>sandboxtacacs</name>
+                                </name>
+                            </server>
+                            <ip>
+                                <tacacs>
+                                    <source-interface>
+                                        <GigabitEthernet>0/0</GigabitEthernet>
+                                    </source-interface>
+                                </tacacs>
+                                <vrf>
+                                    <forwarding>Mgmt-vrf</forwarding>
+                                </vrf>
+                            </ip>
+                        </tacacsplus>
+                    </server>
+                </group>
+                <authentication xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+                    <login>
+                        <name>default</name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                    </login>
+                    <login>
+                        <name>netconf-authn</name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                    </login>
+                </authentication>
+                <authorization xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+                    <commands>
+                        <level>1</level>
+                        <list-name>default</list-name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                        <a3>
+                            <if-authenticated/>
+                        </a3>
+                        <group>labtac</group>
+                        <if-authenticated/>
+                    </commands>
+                    <commands>
+                        <level>15</level>
+                        <list-name>default</list-name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                        <a3>
+                            <if-authenticated/>
+                        </a3>
+                        <group>labtac</group>
+                        <if-authenticated/>
+                    </commands>
+                    <exec>
+                        <name>default</name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                        <a3>
+                            <if-authenticated/>
+                        </a3>
+                    </exec>
+                    <exec>
+                        <name>netconf-authz</name>
+                        <a1>
+                            <group>labtac</group>
+                        </a1>
+                        <a2>
+                            <local/>
+                        </a2>
+                    </exec>
+                </authorization>
+                <session-id xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">common</session-id>
+            </aaa>
+            <login>
+                <on-success>
+                    <log/>
+                </on-success>
+            </login>
+            <redundancy>
+                <mode>sso</mode>
+            </redundancy>
+            <spanning-tree>
+                <extend xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">
+                    <system-id/>
+                </extend>
+                <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-spanning-tree">rapid-pvst</mode>
+            </spanning-tree>
+            <tacacs>
+                <server xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+                    <name>sandboxtacacs</name>
+                    <address>
+                        <ipv4>10.17.248.43</ipv4>
+                    </address>
+                    <key>
+                        <encryption>7</encryption>
+                        <key>030D480E050E351445</key>
+                    </key>
+                </server>
+            </tacacs>
+            <tacacs-server>
+                <host xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-aaa">
+                    <name>sandboxtacacs</name>
+                </host>
+            </tacacs-server>
+            <vtp>
+                <version xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">2</version>
+                <mode xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-vtp">
+                    <off/>
+                </mode>
+            </vtp>
+            <crypto>
+                <engine xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-crypto">
+                    <compliance>
+                        <shield>
+                            <disable/>
+                        </shield>
+                    </compliance>
+                </engine>
+                <pki xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-crypto">
+                    <trustpoint>
+                        <id>SLA-TrustPoint</id>
+                        <enrollment>
+                            <enrollment-method>
+                                <pkcs12/>
+                            </enrollment-method>
+                            <pkcs12/>
+                        </enrollment>
+                        <hash>sha512</hash>
+                        <revocation-check>crl</revocation-check>
+                    </trustpoint>
+                    <trustpoint>
+                        <id>TP-self-signed-176228621</id>
+                        <enrollment>
+                            <enrollment-method>
+                                <selfsigned/>
+                            </enrollment-method>
+                            <selfsigned/>
+                        </enrollment>
+                        <hash>sha512</hash>
+                        <revocation-check>none</revocation-check>
+                        <rsakeypair>
+                            <key-label>TP-self-signed-176228621</key-label>
+                        </rsakeypair>
+                        <subject-name>cn=IOS-Self-Signed-Certificate-176228621</subject-name>
+                    </trustpoint>
+                </pki>
+            </crypto>
+            <line>
+                <console>
+                    <first>0</first>
+                    <stopbits>1</stopbits>
+                </console>
+                <vty>
+                    <first>0</first>
+                    <last>4</last>
+                    <transport>
+                        <input>
+                            <ssh>true</ssh>
+                        </input>
+                    </transport>
+                </vty>
+                <vty>
+                    <first>5</first>
+                    <last>15</last>
+                    <transport>
+                        <input>
+                            <ssh>true</ssh>
+                        </input>
+                    </transport>
+                </vty>
+            </line>
+            <ntp>
+                <server xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-ntp">
+                    <server-list>
+                        <ip-address>10.115.10.11</ip-address>
+                        <burst>false</burst>
+                        <iburst>false</iburst>
+                        <prefer/>
+                    </server-list>
+                </server>
+            </ntp>
+            <diagnostic xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-diagnostics">
+                <bootup>
+                    <level>minimal</level>
+                </bootup>
+            </diagnostic>
+        </native>
+        <yang-interfaces-cfg-data xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-yang-interfaces-cfg">
+            <aaa>
+                <authn>
+                    <login-method-list>netconf-authn</login-method-list>
+                </authn>
+                <authz>
+                    <exec-method-list>netconf-authz</exec-method-list>
+                </authz>
+            </aaa>
+            <ssh-server/>
+        </yang-interfaces-cfg-data>
+        <evpn-service xmlns="http://cisco.com/yang/evpn/cisco-evpn-service">
+            <evpn-config>
+                <global-configs>
+                    <dns-configuration>
+                        <domain-name>lab.devnetsandbox.local</domain-name>
+                    </dns-configuration>
+                </global-configs>
+            </evpn-config>
+        </evpn-service>
+        <netconf-yang xmlns="http://cisco.com/yang/cisco-self-mgmt">
+            <cisco-ia xmlns="http://cisco.com/yang/cisco-ia">
+                <snmp-trap-control>
+                    <global-forwarding>true</global-forwarding>
+                </snmp-trap-control>
+                <snmp-community-string>private</snmp-community-string>
+            </cisco-ia>
+        </netconf-yang>
+        <licensing xmlns="http://cisco.com/ns/yang/cisco-smart-license">
+            <config>
+                <enable>false</enable>
+                <privacy>
+                    <hostname>false</hostname>
+                    <version>false</version>
+                </privacy>
+                <utility>
+                    <utility-enable>false</utility-enable>
+                </utility>
+            </config>
+        </licensing>
+        <classifiers xmlns="urn:ietf:params:xml:ns:yang:ietf-diffserv-classifier">
+            <classifier-entry>
+                <classifier-entry-name>non-client-nrt-class</classifier-entry-name>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-default</classifier-entry-name>
+                <classifier-entry-descr>EWLC control, EWLC data, Inter FED</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-data</classifier-entry-name>
+                <classifier-entry-descr>ICMP redirect, ICMP_GEN and BROADCAST</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-dhcp-snooping</classifier-entry-name>
+                <classifier-entry-descr>DHCP snooping</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-dot1x-auth</classifier-entry-name>
+                <classifier-entry-descr>DOT1X Auth</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-forus</classifier-entry-name>
+                <classifier-entry-descr>Forus Address resolution and Forus traffic</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-l2-control</classifier-entry-name>
+                <classifier-entry-descr>L2 control</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-l2lvx-control</classifier-entry-name>
+                <classifier-entry-descr>L2 LVX control packets</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-multicast</classifier-entry-name>
+                <classifier-entry-descr>Transit Traffic and MCAST Data</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-multicast-end-station</classifier-entry-name>
+                <classifier-entry-descr>MCAST END STATION</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-protocol-snooping</classifier-entry-name>
+                <classifier-entry-descr>Protocol snooping</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-punt-webauth</classifier-entry-name>
+                <classifier-entry-descr>Punt Webauth</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-routing-control</classifier-entry-name>
+                <classifier-entry-descr>Routing control and Low Latency</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-stackwise-virt-control</classifier-entry-name>
+                <classifier-entry-descr>Stackwise Virtual</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-sw-forward</classifier-entry-name>
+                <classifier-entry-descr>Sw forwarding, L2 LVX data, LOGGING</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-sys-data</classifier-entry-name>
+                <classifier-entry-descr>Learning cache ovfl, High Rate App, Exception, EGR Exception, NFL SAMPLED DATA, RPF Failed</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-system-critical</classifier-entry-name>
+                <classifier-entry-descr>System Critical and Gold Pkt</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+            <classifier-entry>
+                <classifier-entry-name>system-cpp-police-topology-control</classifier-entry-name>
+                <classifier-entry-descr>Topology control</classifier-entry-descr>
+                <classifier-entry-filter-operation>match-any-filter</classifier-entry-filter-operation>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>false</filter-logical-not>
+                </filter-entry>
+                <filter-entry>
+                    <filter-type xmlns:policy-types="urn:ietf:params:xml:ns:yang:c3pl-types">policy-types:ip-rtp</filter-type>
+                    <filter-logical-not>true</filter-logical-not>
+                </filter-entry>
+            </classifier-entry>
+        </classifiers>
+        <policies xmlns="urn:ietf:params:xml:ns:yang:ietf-diffserv-policy">
+            <policy-entry>
+                <policy-name>system-cpp-policy</policy-name>
+            </policy-entry>
+        </policies>
+        <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+            <interface>
+                <name>GigabitEthernet0/0</name>
+                <description>test interface</description>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>true</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip">
+                    <address>
+                        <ip>10.10.20.66</ip>
+                        <netmask>255.255.255.0</netmask>
+                    </address>
+                </ipv4>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/1</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/2</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/3</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/4</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/5</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/6</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/7</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/8</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>Vlan1</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:l3ipvlan</type>
+                <enabled>true</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+            <interface>
+                <name>Vlan10</name>
+                <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:l3ipvlan</type>
+                <enabled>false</enabled>
+                <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+                <ipv6 xmlns="urn:ietf:params:xml:ns:yang:ietf-ip"/>
+            </interface>
+        </interfaces>
+        <nacm xmlns="urn:ietf:params:xml:ns:yang:ietf-netconf-acm">
+            <enable-nacm>true</enable-nacm>
+            <read-default>deny</read-default>
+            <write-default>deny</write-default>
+            <exec-default>deny</exec-default>
+            <enable-external-groups>true</enable-external-groups>
+            <rule-list>
+                <name>admin</name>
+                <group>PRIV15</group>
+                <rule>
+                    <name>permit-all</name>
+                    <module-name>*</module-name>
+                    <access-operations>*</access-operations>
+                    <action>permit</action>
+                </rule>
+            </rule-list>
+        </nacm>
+        <routing xmlns="urn:ietf:params:xml:ns:yang:ietf-routing">
+            <routing-instance>
+                <name>Mgmt-vrf</name>
+                <interfaces>
+                    <interface>GigabitEthernet0/0</interface>
+                </interfaces>
+                <routing-protocols>
+                    <routing-protocol>
+                        <type>static</type>
+                        <name>1</name>
+                        <static-routes>
+                            <ipv4 xmlns="urn:ietf:params:xml:ns:yang:ietf-ipv4-unicast-routing">
+                                <route>
+                                    <destination-prefix>0.0.0.0/0</destination-prefix>
+                                    <next-hop>
+                                        <next-hop-address>10.10.20.254</next-hop-address>
+                                    </next-hop>
+                                </route>
+                            </ipv4>
+                        </static-routes>
+                    </routing-protocol>
+                </routing-protocols>
+            </routing-instance>
+            <routing-instance>
+                <name>default</name>
+                <description>default-vrf [read-only]</description>
+                <routing-protocols>
+                    <routing-protocol>
+                        <type>static</type>
+                        <name>1</name>
+                    </routing-protocol>
+                </routing-protocols>
+            </routing-instance>
+        </routing>
+        <bfd xmlns="http://openconfig.net/yang/bfd">
+            <interfaces>
+                <interface>
+                    <id>GigabitEthernet0/0</id>
+                    <config>
+                        <id>GigabitEthernet0/0</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/1</id>
+                    <config>
+                        <id>GigabitEthernet1/0/1</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/2</id>
+                    <config>
+                        <id>GigabitEthernet1/0/2</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/3</id>
+                    <config>
+                        <id>GigabitEthernet1/0/3</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/4</id>
+                    <config>
+                        <id>GigabitEthernet1/0/4</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/5</id>
+                    <config>
+                        <id>GigabitEthernet1/0/5</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/6</id>
+                    <config>
+                        <id>GigabitEthernet1/0/6</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/7</id>
+                    <config>
+                        <id>GigabitEthernet1/0/7</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>GigabitEthernet1/0/8</id>
+                    <config>
+                        <id>GigabitEthernet1/0/8</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>Vlan1</id>
+                    <config>
+                        <id>Vlan1</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <id>Vlan10</id>
+                    <config>
+                        <id>Vlan10</id>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+            </interfaces>
+        </bfd>
+        <interfaces xmlns="http://openconfig.net/yang/interfaces">
+            <interface>
+                <name>GigabitEthernet0/0</name>
+                <config>
+                    <name>GigabitEthernet0/0</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <description>test interface</description>
+                    <enabled>true</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <description>test interface</description>
+                            <enabled>true</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <addresses>
+                                <address>
+                                    <ip>10.10.20.66</ip>
+                                    <config>
+                                        <ip>10.10.20.66</ip>
+                                        <prefix-length>24</prefix-length>
+                                    </config>
+                                </address>
+                            </addresses>
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:59</mac-address>
+                        <auto-negotiate>true</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/1</name>
+                <config>
+                    <name>GigabitEthernet1/0/1</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5a</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/2</name>
+                <config>
+                    <name>GigabitEthernet1/0/2</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5b</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/3</name>
+                <config>
+                    <name>GigabitEthernet1/0/3</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5c</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/4</name>
+                <config>
+                    <name>GigabitEthernet1/0/4</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5d</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/5</name>
+                <config>
+                    <name>GigabitEthernet1/0/5</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5e</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/6</name>
+                <config>
+                    <name>GigabitEthernet1/0/6</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:5f</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/7</name>
+                <config>
+                    <name>GigabitEthernet1/0/7</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:60</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>GigabitEthernet1/0/8</name>
+                <config>
+                    <name>GigabitEthernet1/0/8</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:ethernetCsmacd</type>
+                    <enabled>false</enabled>
+                </config>
+                <subinterfaces>
+                    <subinterface>
+                        <index>0</index>
+                        <config>
+                            <index>0</index>
+                            <enabled>false</enabled>
+                        </config>
+                        <ipv4 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <proxy-arp>
+                                <config>
+                                    <mode>ALL</mode>
+                                </config>
+                            </proxy-arp>
+                        </ipv4>
+                        <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                            <config>
+                                <enabled>false</enabled>
+                            </config>
+                        </ipv6>
+                    </subinterface>
+                </subinterfaces>
+                <ethernet xmlns="http://openconfig.net/yang/interfaces/ethernet">
+                    <config>
+                        <mac-address>00:50:56:bf:65:61</mac-address>
+                        <auto-negotiate>false</auto-negotiate>
+                        <enable-flow-control>true</enable-flow-control>
+                        <switchport xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-if-ethernet-ext">true</switchport>
+                    </config>
+                    <poe xmlns="http://openconfig.net/yang/poe">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </poe>
+                </ethernet>
+            </interface>
+            <interface>
+                <name>Vlan1</name>
+                <config>
+                    <name>Vlan1</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:l3ipvlan</type>
+                    <enabled>true</enabled>
+                </config>
+                <routed-vlan xmlns="http://openconfig.net/yang/vlan">
+                    <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </ipv6>
+                </routed-vlan>
+            </interface>
+            <interface>
+                <name>Vlan10</name>
+                <config>
+                    <name>Vlan10</name>
+                    <type xmlns:ianaift="urn:ietf:params:xml:ns:yang:iana-if-type">ianaift:l3ipvlan</type>
+                    <enabled>false</enabled>
+                </config>
+                <routed-vlan xmlns="http://openconfig.net/yang/vlan">
+                    <ipv6 xmlns="http://openconfig.net/yang/interfaces/ip">
+                        <config>
+                            <enabled>false</enabled>
+                        </config>
+                    </ipv6>
+                </routed-vlan>
+            </interface>
+        </interfaces>
+        <lldp xmlns="http://openconfig.net/yang/lldp">
+            <config>
+                <enabled>false</enabled>
+                <hello-timer>30</hello-timer>
+            </config>
+            <interfaces>
+                <interface>
+                    <name>GigabitEthernet0/0</name>
+                    <config>
+                        <name>GigabitEthernet0/0</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/1</name>
+                    <config>
+                        <name>GigabitEthernet1/0/1</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/2</name>
+                    <config>
+                        <name>GigabitEthernet1/0/2</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/3</name>
+                    <config>
+                        <name>GigabitEthernet1/0/3</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/4</name>
+                    <config>
+                        <name>GigabitEthernet1/0/4</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/5</name>
+                    <config>
+                        <name>GigabitEthernet1/0/5</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/6</name>
+                    <config>
+                        <name>GigabitEthernet1/0/6</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/7</name>
+                    <config>
+                        <name>GigabitEthernet1/0/7</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/8</name>
+                    <config>
+                        <name>GigabitEthernet1/0/8</name>
+                        <enabled>true</enabled>
+                    </config>
+                </interface>
+            </interfaces>
+        </lldp>
+        <macsec xmlns="http://openconfig.net/yang/macsec">
+            <interfaces>
+                <interface>
+                    <name>GigabitEthernet0/0</name>
+                    <config>
+                        <name>GigabitEthernet0/0</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/1</name>
+                    <config>
+                        <name>GigabitEthernet1/0/1</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/2</name>
+                    <config>
+                        <name>GigabitEthernet1/0/2</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/3</name>
+                    <config>
+                        <name>GigabitEthernet1/0/3</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/4</name>
+                    <config>
+                        <name>GigabitEthernet1/0/4</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/5</name>
+                    <config>
+                        <name>GigabitEthernet1/0/5</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/6</name>
+                    <config>
+                        <name>GigabitEthernet1/0/6</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/7</name>
+                    <config>
+                        <name>GigabitEthernet1/0/7</name>
+                    </config>
+                </interface>
+                <interface>
+                    <name>GigabitEthernet1/0/8</name>
+                    <config>
+                        <name>GigabitEthernet1/0/8</name>
+                    </config>
+                </interface>
+            </interfaces>
+        </macsec>
+        <network-instances xmlns="http://openconfig.net/yang/network-instance">
+            <network-instance>
+                <name>Mgmt-vrf</name>
+                <config>
+                    <name>Mgmt-vrf</name>
+                    <type xmlns:oc-ni-types="http://openconfig.net/yang/network-instance-types">oc-ni-types:L2L3</type>
+                </config>
+                <interfaces>
+                    <interface>
+                        <id>GigabitEthernet0/0</id>
+                        <config>
+                            <id>GigabitEthernet0/0</id>
+                            <interface>GigabitEthernet0/0</interface>
+                        </config>
+                    </interface>
+                </interfaces>
+                <tables>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        </config>
+                    </table>
+                </tables>
+                <protocols>
+                    <protocol>
+                        <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</identifier>
+                        <name>DEFAULT</name>
+                        <config>
+                            <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</identifier>
+                            <name>DEFAULT</name>
+                        </config>
+                        <static-routes>
+                            <static>
+                                <prefix>0.0.0.0/0</prefix>
+                                <config>
+                                    <prefix>0.0.0.0/0</prefix>
+                                </config>
+                                <next-hops>
+                                    <next-hop>
+                                        <index>10.10.20.254</index>
+                                        <config>
+                                            <index>10.10.20.254</index>
+                                            <next-hop>10.10.20.254</next-hop>
+                                            <metric>1</metric>
+                                        </config>
+                                    </next-hop>
+                                </next-hops>
+                            </static>
+                        </static-routes>
+                    </protocol>
+                    <protocol>
+                        <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</identifier>
+                        <name>DEFAULT</name>
+                        <config>
+                            <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</identifier>
+                            <name>DEFAULT</name>
+                        </config>
+                    </protocol>
+                </protocols>
+            </network-instance>
+            <network-instance>
+                <name>default</name>
+                <config>
+                    <name>default</name>
+                    <type xmlns:oc-ni-types="http://openconfig.net/yang/network-instance-types">oc-ni-types:DEFAULT_INSTANCE</type>
+                    <description>default-vrf [read-only]</description>
+                </config>
+                <fdb>
+                    <mac-table>
+                        <entries>
+                            <entry>
+                                <mac-address>00:50:56:bf:65:aa</mac-address>
+                                <vlan>100</vlan>
+                            </entry>
+                            <entry>
+                                <mac-address>00:50:56:bf:65:a0</mac-address>
+                                <vlan>1</vlan>
+                            </entry>
+                        </entries>
+                    </mac-table>
+                </fdb>
+                <tables>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV4</address-family>
+                        </config>
+                    </table>
+                    <table>
+                        <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                        <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        <config>
+                            <protocol xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</protocol>
+                            <address-family xmlns:oc-types="http://openconfig.net/yang/openconfig-types">oc-types:IPV6</address-family>
+                        </config>
+                    </table>
+                </tables>
+                <protocols>
+                    <protocol>
+                        <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</identifier>
+                        <name>DEFAULT</name>
+                        <config>
+                            <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:STATIC</identifier>
+                            <name>DEFAULT</name>
+                        </config>
+                    </protocol>
+                    <protocol>
+                        <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</identifier>
+                        <name>DEFAULT</name>
+                        <config>
+                            <identifier xmlns:oc-pol-types="http://openconfig.net/yang/policy-types">oc-pol-types:DIRECTLY_CONNECTED</identifier>
+                            <name>DEFAULT</name>
+                        </config>
+                    </protocol>
+                </protocols>
+            </network-instance>
+        </network-instances>
+        <components xmlns="http://openconfig.net/yang/platform">
+            <component>
+                <name>Switch1</name>
+                <config>
+                    <name>Switch1</name>
+                </config>
+            </component>
+            <component>
+                <name>c3xxx Stack</name>
+            </component>
+            <component>
+                <name>FixedModule1/0</name>
+                <config>
+                    <name>FixedModule1/0</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/1</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/1</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/2</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/2</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/3</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/3</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/4</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/4</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/5</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/5</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/6</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/6</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/7</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/7</name>
+                </config>
+            </component>
+            <component>
+                <name>GigabitEthernetContainer1/0/8</name>
+                <config>
+                    <name>GigabitEthernetContainer1/0/8</name>
+                </config>
+            </component>
+        </components>
+        <stp xmlns="http://openconfig.net/yang/spanning-tree">
+            <global>
+                <config>
+                    <bridge-assurance>true</bridge-assurance>
+                    <etherchannel-misconfig-guard>true</etherchannel-misconfig-guard>
+                    <loop-guard>false</loop-guard>
+                    <bpdu-guard>false</bpdu-guard>
+                    <bpdu-filter>false</bpdu-filter>
+                    <enabled-protocol xmlns="http://cisco.com/ns/yang/cisco-xe-openconfig-spanning-tree-ext" xmlns:oc-stp-types="http://openconfig.net/yang/spanning-tree/types">oc-stp-types:RAPID_PVST</enabled-protocol>
+                </config>
+            </global>
+        </stp>
+        <system xmlns="http://openconfig.net/yang/system">
+            <config>
+                <hostname>CAT9k_AO</hostname>
+                <domain-name>lab.devnetsandbox.local</domain-name>
+            </config>
+            <ntp>
+                <config>
+                    <enabled>true</enabled>
+                    <enable-ntp-auth>false</enable-ntp-auth>
+                </config>
+                <servers>
+                    <server>
+                        <address>10.115.10.11</address>
+                        <config>
+                            <address>10.115.10.11</address>
+                            <version>4</version>
+                            <association-type>SERVER</association-type>
+                            <iburst>false</iburst>
+                            <prefer>true</prefer>
+                        </config>
+                    </server>
+                </servers>
+            </ntp>
+            <ssh-server>
+                <config>
+                    <enable>false</enable>
+                    <protocol-version>V2</protocol-version>
+                    <timeout>120</timeout>
+                </config>
+            </ssh-server>
+            <logging>
+                <remote-servers>
+                    <remote-server>
+                        <host>10.10.10.200</host>
+                        <config>
+                            <host>10.10.10.200</host>
+                            <remote-port>514</remote-port>
+                        </config>
+                    </remote-server>
+                </remote-servers>
+            </logging>
+            <aaa>
+                <authentication>
+                    <config>
+                        <authentication-method>labtac</authentication-method>
+                        <authentication-method xmlns:oc-aaa-types="http://openconfig.net/yang/aaa/types">oc-aaa-types:LOCAL</authentication-method>
+                    </config>
+                    <users>
+                        <user>
+                            <username>admin</username>
+                            <config>
+                                <username>admin</username>
+                                <password>0528571C22431F5B4A5142</password>
+                                <role xmlns:oc-aaa-types="http://openconfig.net/yang/aaa/types">oc-aaa-types:SYSTEM_ROLE_ADMIN</role>
+                            </config>
+                        </user>
+                    </users>
+                </authentication>
+                <authorization>
+                    <config>
+                        <authorization-method>labtac</authorization-method>
+                        <authorization-method xmlns:oc-aaa-types="http://openconfig.net/yang/aaa/types">oc-aaa-types:LOCAL</authorization-method>
+                    </config>
+                    <events>
+                        <event>
+                            <event-type xmlns:oc-aaa-types="http://openconfig.net/yang/aaa/types">oc-aaa-types:AAA_AUTHORIZATION_EVENT_CONFIG</event-type>
+                        </event>
+                        <event>
+                            <event-type xmlns:oc-aaa-types="http://openconfig.net/yang/aaa/types">oc-aaa-types:AAA_AUTHORIZATION_EVENT_COMMAND</event-type>
+                        </event>
+                    </events>
+                </authorization>
+                <server-groups>
+                    <server-group>
+                        <name>labtac</name>
+                        <config>
+                            <name>labtac</name>
+                            <type xmlns:oc-aaa="http://openconfig.net/yang/aaa">oc-aaa:TACACS</type>
+                        </config>
+                    </server-group>
+                </server-groups>
+            </aaa>
+            <grpc-servers xmlns="http://openconfig.net/yang/system-grpc">
+                <grpc-server>
+                    <name>secure-grpc</name>
+                    <config>
+                        <name>secure-grpc</name>
+                        <services>GNMI</services>
+                        <enable>true</enable>
+                        <port>9339</port>
+                        <transport-security>true</transport-security>
+                        <certificate-id>TP-self-signed-176228621</certificate-id>
+                        <metadata-authentication>true</metadata-authentication>
+                    </config>
+                </grpc-server>
+            </grpc-servers>
+        </system>
+        <vlans xmlns="http://openconfig.net/yang/vlan">
+            <vlan>
+                <vlan-id>1</vlan-id>
+                <config>
+                    <vlan-id>1</vlan-id>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>2</vlan-id>
+                <config>
+                    <vlan-id>2</vlan-id>
+                    <name>G-Guest-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>3</vlan-id>
+                <config>
+                    <vlan-id>3</vlan-id>
+                    <name>Y-Yellow-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>4</vlan-id>
+                <config>
+                    <vlan-id>4</vlan-id>
+                    <name>G-Gray-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>5</vlan-id>
+                <config>
+                    <vlan-id>5</vlan-id>
+                    <name>W-ASE-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>10</vlan-id>
+                <config>
+                    <vlan-id>10</vlan-id>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>14</vlan-id>
+                <config>
+                    <vlan-id>14</vlan-id>
+                    <name>G-Refrigeration</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>15</vlan-id>
+                <config>
+                    <vlan-id>15</vlan-id>
+                    <name>G-Video-Conferencing</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>16</vlan-id>
+                <config>
+                    <vlan-id>16</vlan-id>
+                    <name>G-Redzone</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>18</vlan-id>
+                <config>
+                    <vlan-id>18</vlan-id>
+                    <name>V-Smartwash</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>28</vlan-id>
+                <config>
+                    <vlan-id>28</vlan-id>
+                    <name>V-Vendor-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>29</vlan-id>
+                <config>
+                    <vlan-id>29</vlan-id>
+                    <name>Y-QA-Tablet</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>100</vlan-id>
+                <config>
+                    <vlan-id>100</vlan-id>
+                    <name>B-Private-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>114</vlan-id>
+                <config>
+                    <vlan-id>114</vlan-id>
+                    <name>G-DVR-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>210</vlan-id>
+                <config>
+                    <vlan-id>210</vlan-id>
+                    <name>B-AvayaVoice-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>214</vlan-id>
+                <config>
+                    <vlan-id>214</vlan-id>
+                    <name>G-Camera-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>215</vlan-id>
+                <config>
+                    <vlan-id>215</vlan-id>
+                    <name>G-Door-Security</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>271</vlan-id>
+                <config>
+                    <vlan-id>271</vlan-id>
+                    <name>B-Tablets-Network</name>
+                </config>
+            </vlan>
+            <vlan>
+                <vlan-id>293</vlan-id>
+                <config>
+                    <vlan-id>293</vlan-id>
+                    <name>G-QA-Charm</name>
+                </config>
+            </vlan>
+        </vlans>
+    </data>
+</rpc-reply>

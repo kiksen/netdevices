@@ -1,0 +1,18 @@
+heck_mode == False
+  register: result_conf
+  changed_when: true
+  notify: write running configuration
+  ansible.netcommon.netconf_rpc:
+    rpc: edit-config
+    content: |
+      <target>
+      <running/>
+      </target>
+        <config>
+        <cli-config-data>
+        {% for cmd in push_stack %}
+        <cmd>{{ cmd }}</cmd>
+        {% endfor %}
+        </cli-config-data>
+        </config>      
+        

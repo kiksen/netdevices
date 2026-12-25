@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any, Self
 
+from ..models.config import DeviceConfig
+
 
 class NetconfSession:
     def __init__(self, connection: Callable[..., Any], **params: Any):
@@ -26,7 +28,7 @@ class DeviceConnect(ABC):
     async def get_neighbours(self) -> dict[str, str]: ...
 
     @abstractmethod
-    async def get_config(self) -> Any: ...
+    async def get_config(self) -> DeviceConfig: ...
 
 
 class DeviceConnectEdit(DeviceConnect):
