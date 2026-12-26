@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from typing import Any, Self
 
-from ..models.config import DeviceConfig, EditMode
+from ..models.config import DeviceConfig, InterfaceConfig
 
 
 class NetconfSession:
@@ -33,10 +33,11 @@ class DeviceConnect(ABC):
 
 class DeviceConnectEdit(DeviceConnect):
     @abstractmethod
-    async def edit_interface(
-        self, interface_name: str, config: str, mode: EditMode = EditMode.MERGE
-    ) -> None:
-        """Configure an interface or raise NetdeviceError."""
+    async def edit_interface(self, interface: InterfaceConfig) -> list[str]:
+        """Configure an interface or raise NetdeviceError.
+
+        Returns the lines sent to the device, none if nothing had to change.
+        """
 
     @abstractmethod
     async def edit_config(

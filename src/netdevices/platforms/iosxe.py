@@ -1,4 +1,4 @@
-from ..models.config import DeviceConfig, EditMode
+from ..models.config import ConfigFormat, DeviceConfig, EditMode, InterfaceConfig
 from ..ports.device import DeviceConnectEdit
 from ..ports.session import ConfigSession
 
@@ -13,15 +13,14 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def close(self) -> None:
         await self._session.close()
 
-    async def edit_interface(
-        self, interface_name: str, config: str, mode: EditMode = EditMode.MERGE
-    ) -> None:
-        """Apply an XML snippet that configures an interface.
-
-        The XML names the interface and the operation itself, so interface_name
-        and mode have no effect.
-        """
-        await self._session.edit_config(config)
+    async def edit_interface(self, interface: InterfaceConfig) -> list[str]:
+        """Send the XML that configures an interface, without comparing it."""
+        if interface.format is not ConfigFormat.XML:
+            raise ValueError("IOS-XE expects XML")
+        if interface.mode is not EditMode.MERGE:
+            raise ValueError('for XML, set operation="replace" inside the XML')
+        await self._session.edit_config(interface.content)
+        return interface.content.splitlines()
 
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False

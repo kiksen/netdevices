@@ -3,6 +3,9 @@
 import asyncio
 from unittest.mock import MagicMock
 
+import pytest
+
+from netdevices.models.config import ConfigFormat, EditMode, InterfaceConfig
 from netdevices.platforms.iosxe import CiscoIOSXE
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 
@@ -19,9 +22,27 @@ def test_edit_config_passes_the_snippet_on() -> None:
 
 
 def test_edit_interface_passes_only_the_snippet_on() -> None:
-    """Name and mode are part of the XML, the session gets the XML alone."""
+    """The name is part of the XML, the session gets the XML alone."""
     session = MagicMock(spec=NetconfYangSession)
+    interface = InterfaceConfig("Gi1/0/1", "<config/>", ConfigFormat.XML)
 
-    asyncio.run(CiscoIOSXE(session).edit_interface("Gi1/0/1", "<config/>"))
+    asyncio.run(CiscoIOSXE(session).edit_interface(interface))
 
     session.edit_config.assert_awaited_once_with("<config/>")
+
+
+@pytest.mark.parametrize(
+    "interface",
+    [
+        InterfaceConfig("Gi1/0/1", "shutdown"),
+        InterfaceConfig("Gi1/0/1", "<config/>", ConfigFormat.XML, EditMode.REPLACE),
+    ],
+)
+def test_edit_interface_refuses_what_it_cannot_do(interface: InterfaceConfig) -> None:
+    """CLI and a replace mode would be misunderstood, so nothing is sent."""
+    session = MagicMock(spec=NetconfYangSession)
+
+    with pytest.raises(ValueError):
+        asyncio.run(CiscoIOSXE(session).edit_interface(interface))
+
+    session.edit_config.assert_not_awaited()
