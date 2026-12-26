@@ -2,21 +2,26 @@
 
 from collections.abc import Sequence
 from xml.dom import minidom
+from xml.parsers.expat import ExpatError
 from xml.sax.saxutils import escape
 
 from scrapli.netconf import DatastoreType
+from scrapli.netconf_result import Result
 
+from ..exceptions import NetdeviceReplyError
 from ..models.config import ConfigFormat, DeviceConfig
-from .netconf_session import NC_NS, BaseNetconfSession, NetconfSessionError
+from .netconf_session import NC_NS, BaseNetconfSession
 
 
 def _cli_text(reply: str) -> str:
     """Return the CLI text of a <cli-config-data-block> reply."""
-    blocks = minidom.parseString(reply).getElementsByTagNameNS(
-        NC_NS, "cli-config-data-block"
-    )
+    try:
+        document = minidom.parseString(reply)
+    except ExpatError as err:
+        raise NetdeviceReplyError(f"reply is not valid XML: {err}") from err
+    blocks = document.getElementsByTagNameNS(NC_NS, "cli-config-data-block")
     if not blocks:
-        raise NetconfSessionError("reply contains no <cli-config-data-block>")
+        raise NetdeviceReplyError("reply contains no <cli-config-data-block>")
     return "".join(
         node.data for node in blocks[0].childNodes if isinstance(node, minidom.Text)
     )
@@ -41,14 +46,18 @@ class NetconfCliSession(BaseNetconfSession):
     async def get_config(self) -> DeviceConfig:
         """Return the running configuration as CLI text."""
         conn = self._connection()
-        result = await conn.get_config_async(source=DatastoreType.RUNNING)
+        with self._translate_errors("get-config"):
+            result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _cli_text(self._check(result).result)
         return DeviceConfig(ConfigFormat.CLI, content)
 
-    async def edit_config(self, commands: Sequence[str]) -> None:
+    async def edit_config(self, commands: Sequence[str]) -> Result:
         """Apply CLI commands to the running configuration."""
         conn = self._connection()
         payload = _cli_payload(commands)
-        self._check(
-            await conn.edit_config_async(config=payload, target=DatastoreType.RUNNING)
-        )
+        with self._translate_errors("edit-config"):
+            result = await conn.edit_config_async(
+                config=payload, target=DatastoreType.RUNNING
+            )
+        self._check(result)
+        return result

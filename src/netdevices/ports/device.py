@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any, Self
 
 from ..models.config import DeviceConfig
@@ -33,4 +33,9 @@ class DeviceConnect(ABC):
 
 class DeviceConnectEdit(DeviceConnect):
     @abstractmethod
-    async def edit_interface(self, interface_name: str, config: str) -> bool: ...
+    async def edit_interface(self, interface_name: str, config: str) -> None:
+        """Configure an interface or raise NetdeviceError."""
+
+    @abstractmethod
+    async def edit_config(self, commands: Sequence[str]) -> None:
+        """Apply commands to the running configuration or raise NetdeviceError."""

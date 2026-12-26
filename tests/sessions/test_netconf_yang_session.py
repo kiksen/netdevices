@@ -6,8 +6,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from netdevices.exceptions import (
+    NetdeviceNotOpenError,
+    NetdeviceReplyError,
+    NetdeviceRpcError,
+)
 from netdevices.models.config import ConfigFormat
-from netdevices.sessions.netconf_session import NetconfSessionError
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 
 REPLY = (
@@ -89,7 +93,7 @@ def test_get_config_without_data_raises(driver: MagicMock) -> None:
     """A reply lacking <data> is an error."""
     reply = '<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"/>'
 
-    with pytest.raises(NetconfSessionError, match="no <data>"):
+    with pytest.raises(NetdeviceReplyError, match="no <data>"):
         _get_config(driver, reply)
 
 
@@ -113,11 +117,11 @@ def test_rpc_error_raises(driver: MagicMock) -> None:
     session = _session()
     asyncio.run(session.open())
 
-    with pytest.raises(NetconfSessionError, match="denied"):
+    with pytest.raises(NetdeviceRpcError, match="denied"):
         asyncio.run(session.edit_config("<config/>"))
 
 
 def test_request_without_open_raises() -> None:
     """Requests need an open session."""
-    with pytest.raises(NetconfSessionError, match="not open"):
+    with pytest.raises(NetdeviceNotOpenError, match="not open"):
         asyncio.run(_session().get("<native/>"))

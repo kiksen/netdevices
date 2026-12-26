@@ -1,3 +1,5 @@
+from collections.abc import Sequence
+
 from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
 from ..sessions.netconf_cli_session import NetconfCliSession
@@ -13,10 +15,13 @@ class CiscoIOS(DeviceConnectEdit):
     async def close(self) -> None:
         await self._session.close()
 
-    async def edit_interface(self, interface_name: str, config: str) -> bool:
+    async def edit_interface(self, interface_name: str, config: str) -> None:
+        """Configure an interface."""
 
         await self._session.edit_config("edit interface")
-        return True
+
+    async def edit_config(self, commands: Sequence[str]) -> None:
+        await self._session.edit_config(commands)
 
     async def get_neighbours(self) -> dict[str, str]:
         return await self._session.get_neighbours()

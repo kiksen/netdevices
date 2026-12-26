@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from netdevices.exceptions import NetdeviceReplyError
 from netdevices.models.config import ConfigFormat, DeviceConfig
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
-from netdevices.sessions.netconf_session import NetconfSessionError
 
 NS = "urn:ietf:params:xml:ns:netconf:base:1.0"
 
@@ -50,7 +50,7 @@ def test_get_config_without_block_raises(conn: MagicMock) -> None:
     """A reply lacking the text block is an error."""
     conn.get_config_async.return_value = _reply("")
 
-    with pytest.raises(NetconfSessionError, match="cli-config-data-block"):
+    with pytest.raises(NetdeviceReplyError, match="cli-config-data-block"):
         asyncio.run(_open_session().get_config())
 
 

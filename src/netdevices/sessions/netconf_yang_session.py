@@ -1,11 +1,13 @@
 """NETCONF session for YANG modelled data."""
 
 from xml.dom import Node, minidom
+from xml.parsers.expat import ExpatError
 
 from scrapli.netconf import DatastoreType, FilterType
 
+from ..exceptions import NetdeviceReplyError
 from ..models.config import ConfigFormat, DeviceConfig
-from .netconf_session import NC_NS, BaseNetconfSession, NetconfSessionError
+from .netconf_session import NC_NS, BaseNetconfSession
 
 
 def _strip_indentation(element: minidom.Element) -> None:
@@ -23,9 +25,12 @@ def _strip_indentation(element: minidom.Element) -> None:
 
 def _pretty_data(reply: str) -> str:
     """Return the <data> element of an <rpc-reply> as indented XML."""
-    root = minidom.parseString(reply).documentElement
+    try:
+        root = minidom.parseString(reply).documentElement
+    except ExpatError as err:
+        raise NetdeviceReplyError(f"reply is not valid XML: {err}") from err
     if root is None or not (found := root.getElementsByTagNameNS(NC_NS, "data")):
-        raise NetconfSessionError("reply contains no <data> element")
+        raise NetdeviceReplyError("reply contains no <data> element")
     data = found[0]
     # Namespaces declared on <rpc-reply> would be lost together with it.
     for name, value in root.attributes.items():
@@ -42,19 +47,25 @@ class NetconfYangSession(BaseNetconfSession):
     async def get_config(self, source: str = "running") -> DeviceConfig:
         """Return the running configuration as XML."""
         conn = self._connection()
-        result = await conn.get_config_async(source=DatastoreType.RUNNING)
+        with self._translate_errors("get-config"):
+            result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _pretty_data(self._check(result).result)
         return DeviceConfig(ConfigFormat.XML, content)
 
     async def get(self, subtree: str) -> str:
         """Return the data matching a subtree filter as indented <data> XML."""
         conn = self._connection()
-        result = await conn.get_async(filter_=subtree, filter_type=FilterType.SUBTREE)
+        with self._translate_errors("get"):
+            result = await conn.get_async(
+                filter_=subtree, filter_type=FilterType.SUBTREE
+            )
         return _pretty_data(self._check(result).result)
 
     async def edit_config(self, config: str) -> None:
         """Apply a configuration snippet to the running datastore."""
         conn = self._connection()
-        self._check(
-            await conn.edit_config_async(config=config, target=DatastoreType.RUNNING)
-        )
+        with self._translate_errors("edit-config"):
+            result = await conn.edit_config_async(
+                config=config, target=DatastoreType.RUNNING
+            )
+        self._check(result)

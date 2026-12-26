@@ -13,11 +13,10 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def close(self) -> None:
         await self._session.close()
 
-    async def edit_interface(self, interface_name: str, config: str) -> bool:
+    async def edit_interface(self, interface_name: str, config: str) -> None:
+        """Configure an interface."""
 
         print(f"Cisco IOS-XE - Editing ios interface {interface_name}")
-
-        return True
 
     async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbar": "hier und dort im schönen iOS-XE"}
