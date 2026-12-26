@@ -1,5 +1,3 @@
-from collections.abc import Sequence
-
 from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
 from ..sessions.netconf_cli_session import NetconfCliSession
@@ -22,13 +20,13 @@ class CiscoIOS(DeviceConnectEdit):
         await self._session.edit_config("edit interface")
 
     async def edit_config(
-        self, commands: Sequence[str], *, continue_on_error: bool = False
+        self, config: str, *, continue_on_error: bool = False
     ) -> None:
-        """Apply commands to the running configuration.
+        """Apply CLI commands, one per line, to the running configuration.
 
         See the edit_config of the session for continue_on_error.
         """
-        await self._session.edit_config(commands, continue_on_error=continue_on_error)
+        await self._session.edit_config(config, continue_on_error=continue_on_error)
 
     async def get_neighbours(self) -> dict[str, str]:
         return await self._session.get_neighbours()

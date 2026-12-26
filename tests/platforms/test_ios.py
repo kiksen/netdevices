@@ -18,10 +18,8 @@ def test_edit_config_passes_continue_on_error(
     """Both sessions receive the option."""
     session = MagicMock(spec=session_type)
 
-    asyncio.run(
-        CiscoIOS(session).edit_config(["a"], continue_on_error=continue_on_error)
-    )
+    asyncio.run(CiscoIOS(session).edit_config("a", continue_on_error=continue_on_error))
 
     session.edit_config.assert_awaited_once_with(
-        ["a"], continue_on_error=continue_on_error
+        "a", continue_on_error=continue_on_error
     )

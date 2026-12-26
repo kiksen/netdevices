@@ -59,21 +59,13 @@ def test_edit_config_wraps_and_escapes_commands(conn: MagicMock) -> None:
     """Each command becomes an escaped <cmd> element."""
     conn.edit_config_async.return_value = MagicMock(failed=False)
 
-    asyncio.run(_open_session().edit_config(["interface Vlan1", " description <&>"]))
+    asyncio.run(_open_session().edit_config("interface Vlan1\n description <&>"))
 
     assert conn.edit_config_async.await_args.kwargs["config"] == (
         "<config><cli-config-data><cmd>interface Vlan1</cmd>"
         "<cmd> description &lt;&amp;&gt;</cmd>"
         "<cmd>end</cmd></cli-config-data></config>"
     )
-
-
-def test_edit_config_rejects_line_breaks(conn: MagicMock) -> None:
-    """Nothing is sent if a command hides a second one."""
-    with pytest.raises(ValueError, match="line breaks"):
-        asyncio.run(_open_session().edit_config(["hostname a\nreload"]))
-
-    conn.edit_config_async.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
@@ -92,7 +84,7 @@ def test_edit_config_trims_blank_lines_and_appends_end(
     """Outer blank lines are dropped and the payload ends with one "end"."""
     conn.edit_config_async.return_value = MagicMock(failed=False)
 
-    asyncio.run(_open_session().edit_config(commands))
+    asyncio.run(_open_session().edit_config("\n".join(commands)))
 
     lines = "".join(f"<cmd>{line}</cmd>" for line in expected)
     assert conn.edit_config_async.await_args.kwargs["config"] == (
@@ -110,6 +102,6 @@ def test_edit_config_sets_error_option(
     """The error option is only sent when asked for."""
     conn.edit_config_async.return_value = MagicMock(failed=False)
 
-    asyncio.run(_open_session().edit_config(["a"], continue_on_error=continue_on_error))
+    asyncio.run(_open_session().edit_config("a", continue_on_error=continue_on_error))
 
     assert conn.edit_config_async.await_args.kwargs["error_option"] == expected

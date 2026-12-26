@@ -17,3 +17,6 @@ class ConfigSession(Protocol):
     async def get_config(self) -> DeviceConfig:
         """Return the running configuration."""
         ...
+
+    async def edit_config(self, config: str) -> None:
+        """Apply a configuration to the device."""

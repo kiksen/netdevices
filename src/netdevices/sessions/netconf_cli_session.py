@@ -6,11 +6,10 @@ from xml.parsers.expat import ExpatError
 from xml.sax.saxutils import escape
 
 from scrapli.netconf import DatastoreType, ErrorOption
-from scrapli.netconf_result import Result
 
 from ..exceptions import NetdeviceReplyError
 from ..models.config import ConfigFormat, DeviceConfig
-from .common import reject_line_breaks, strip_commands, translate_errors
+from .common import strip_commands, translate_errors
 from .netconf_session import NC_NS, BaseNetconfSession
 
 
@@ -30,7 +29,6 @@ def _cli_text(reply: str) -> str:
 
 def _cli_payload(commands: Sequence[str]) -> str:
     """Wrap CLI commands into an edit-config payload."""
-    reject_line_breaks(commands)
     lines = "".join(f"<cmd>{escape(command)}</cmd>" for command in commands)
     return f"<config><cli-config-data>{lines}</cli-config-data></config>"
 
@@ -59,16 +57,16 @@ class NetconfCliSession(BaseNetconfSession):
         return DeviceConfig(ConfigFormat.CLI, content)
 
     async def edit_config(
-        self, commands: Sequence[str], *, continue_on_error: bool = False
-    ) -> Result:
-        """Apply CLI commands to the running configuration.
+        self, config: str, *, continue_on_error: bool = False
+    ) -> None:
+        """Apply CLI commands, one per line, to the running configuration.
 
         Without continue_on_error the device stops at the first rejected command,
         the commands before it stay active. With it the device applies the other
         commands and reports success: rejected commands raise no error.
         """
         conn = self._connection()
-        payload = _cli_payload([*strip_commands(commands), "end"])
+        payload = _cli_payload([*strip_commands(config.splitlines()), "end"])
         error_option = (
             ErrorOption.CONTINUE_ON_ERROR if continue_on_error else ErrorOption.UNSET
         )
@@ -79,4 +77,3 @@ class NetconfCliSession(BaseNetconfSession):
                 error_option=error_option,
             )
         self._check(result)
-        return result

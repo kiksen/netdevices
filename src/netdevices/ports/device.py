@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from typing import Any, Self
 
 from ..models.config import DeviceConfig
@@ -37,5 +37,8 @@ class DeviceConnectEdit(DeviceConnect):
         """Configure an interface or raise NetdeviceError."""
 
     @abstractmethod
-    async def edit_config(self, commands: Sequence[str]) -> None:
-        """Apply commands to the running configuration or raise NetdeviceError."""
+    async def edit_config(self, config: str) -> None:
+        """Apply a configuration to the device or raise NetdeviceError.
+
+        The platform decides what config holds: CLI commands, one per line, or XML.
+        """

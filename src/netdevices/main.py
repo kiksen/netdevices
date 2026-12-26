@@ -49,7 +49,7 @@ async def main() -> None:
             20 permit 10.2.1.0 0.0.0.255
             """
         if isinstance(device, DeviceConnectEdit):
-            await device.edit_config(clicommands.splitlines())
+            await device.edit_config(clicommands)
 
 
 try:

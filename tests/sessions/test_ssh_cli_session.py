@@ -54,7 +54,7 @@ def test_edit_config_sends_commands_and_leaves_config_mode(
     conn: MagicMock, commands: list[str], expected: list[str]
 ) -> None:
     """Outer blank lines and the final "end" are not sent as commands."""
-    asyncio.run(_open_session().edit_config(commands))
+    asyncio.run(_open_session().edit_config("\n".join(commands)))
 
     assert conn.send_inputs_async.await_args == call(
         expected, requested_mode="configuration", stop_on_indicated_failure=True
@@ -64,15 +64,7 @@ def test_edit_config_sends_commands_and_leaves_config_mode(
 
 def test_edit_config_without_commands_sends_nothing(conn: MagicMock) -> None:
     """An empty command list does not touch the device."""
-    asyncio.run(_open_session().edit_config(["", "end"]))
-
-    conn.send_inputs_async.assert_not_awaited()
-
-
-def test_edit_config_rejects_line_breaks(conn: MagicMock) -> None:
-    """Nothing is sent if a command hides a second one."""
-    with pytest.raises(ValueError, match="line breaks"):
-        asyncio.run(_open_session().edit_config(["hostname a\nreload"]))
+    asyncio.run(_open_session().edit_config("\nend\n"))
 
     conn.send_inputs_async.assert_not_awaited()
 
@@ -84,7 +76,7 @@ def test_rejected_command_raises(conn: MagicMock) -> None:
     )
 
     with pytest.raises(NetdeviceRpcError, match="Invalid input"):
-        asyncio.run(_open_session().edit_config(["foo"]))
+        asyncio.run(_open_session().edit_config("foo"))
 
     conn.enter_mode_async.assert_awaited_once_with("privileged_exec")
 
@@ -97,7 +89,7 @@ def test_continue_on_error_sends_all_and_logs(
         failed=True, result="% Invalid input detected"
     )
 
-    asyncio.run(_open_session().edit_config(["foo", "a"], continue_on_error=True))
+    asyncio.run(_open_session().edit_config("foo\na", continue_on_error=True))
 
     assert (
         conn.send_inputs_async.await_args.kwargs["stop_on_indicated_failure"] is False

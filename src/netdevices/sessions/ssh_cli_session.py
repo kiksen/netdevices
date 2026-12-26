@@ -1,7 +1,6 @@
 """SSH session for the Cisco IOS command line."""
 
 import logging
-from collections.abc import Sequence
 
 from scrapli import AuthOptions, Cli, SessionOptions
 from scrapli.cli_result import Result
@@ -9,7 +8,7 @@ from scrapli.exceptions import ScrapliException
 
 from ..exceptions import NetdeviceNotOpenError, NetdeviceRpcError
 from ..models.config import ConfigFormat, DeviceConfig
-from .common import reject_line_breaks, strip_commands, translate_errors
+from .common import strip_commands, translate_errors
 
 logger = logging.getLogger(__name__)
 
@@ -68,17 +67,16 @@ class SshCliSession:
         return DeviceConfig(ConfigFormat.CLI, self._check(result).result)
 
     async def edit_config(
-        self, commands: Sequence[str], *, continue_on_error: bool = False
+        self, config: str, *, continue_on_error: bool = False
     ) -> None:
-        """Apply CLI commands to the running configuration.
+        """Apply CLI commands, one per line, to the running configuration.
 
         Without continue_on_error the first rejected command stops the others and
         raises. With it all commands are sent and rejections are only logged.
         """
         conn = self._connection()
-        reject_line_breaks(commands)
         # Leaving the configuration mode sends the final "end".
-        lines = strip_commands(commands)
+        lines = strip_commands(config.splitlines())
         if not lines:
             return
         with translate_errors(self._host, "edit-config"):

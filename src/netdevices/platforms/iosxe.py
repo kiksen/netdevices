@@ -18,6 +18,10 @@ class CiscoIOSXE(DeviceConnectEdit):
 
         print(f"Cisco IOS-XE - Editing ios interface {interface_name}")
 
+    async def edit_config(self, config: str) -> None:
+        """Apply an XML snippet to the running configuration."""
+        await self._session.edit_config(config)
+
     async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbar": "hier und dort im schönen iOS-XE"}
 

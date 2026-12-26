@@ -61,10 +61,3 @@ def strip_commands(commands: Sequence[str]) -> list[str]:
     while lines and lines[-1].strip() in ("", "end"):
         lines.pop()
     return lines
-
-
-def reject_line_breaks(commands: Sequence[str]) -> None:
-    """Raise if a command contains a line break."""
-    # A line break would smuggle in an additional command.
-    if any("\n" in command or "\r" in command for command in commands):
-        raise ValueError("a command must not contain line breaks")
