@@ -8,12 +8,13 @@ from scrapli.exceptions import ScrapliException
 
 from ..exceptions import NetdeviceNotOpenError, NetdeviceRpcError
 from ..models.config import ConfigFormat, DeviceConfig
+from ..ports.session import ConfigSession
 from .common import strip_commands, translate_errors
 
 logger = logging.getLogger(__name__)
 
 
-class SshCliSession:
+class SshCliSession(ConfigSession):
     """Async SSH connection to the command line of a single device."""
 
     def __init__(

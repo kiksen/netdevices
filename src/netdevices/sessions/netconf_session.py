@@ -11,6 +11,7 @@ from ..exceptions import (
     NetdeviceNotOpenError,
     NetdeviceRpcError,
 )
+from ..ports.session import ConfigSession
 from .common import translate_errors
 
 logger = logging.getLogger(__name__)
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 NC_NS: Final = "urn:ietf:params:xml:ns:netconf:base:1.0"
 
 
-class BaseNetconfSession:
+class BaseNetconfSession(ConfigSession):
     """Async NETCONF connection to a single device."""
 
     def __init__(

@@ -3,9 +3,10 @@
 from typing import Any
 
 from ..models.config import ConfigFormat, DeviceConfig
+from ..ports.session import ConfigSession
 
 
-class IosDummySession:
+class IosDummySession(ConfigSession):
     """Async stand-in for a real IOS session."""
 
     def __init__(self, **params: Any) -> None:
