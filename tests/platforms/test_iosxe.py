@@ -16,3 +16,12 @@ def test_edit_config_passes_the_snippet_on() -> None:
     session.edit_config.assert_awaited_once_with(
         "<config>\n</config>", continue_on_error=False
     )
+
+
+def test_edit_interface_passes_only_the_snippet_on() -> None:
+    """Name and mode are part of the XML, the session gets the XML alone."""
+    session = MagicMock(spec=NetconfYangSession)
+
+    asyncio.run(CiscoIOSXE(session).edit_interface("Gi1/0/1", "<config/>"))
+
+    session.edit_config.assert_awaited_once_with("<config/>")

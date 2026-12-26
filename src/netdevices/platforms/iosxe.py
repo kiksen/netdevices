@@ -1,4 +1,4 @@
-from ..models.config import DeviceConfig
+from ..models.config import DeviceConfig, EditMode
 from ..ports.device import DeviceConnectEdit
 from ..ports.session import ConfigSession
 
@@ -13,10 +13,15 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def close(self) -> None:
         await self._session.close()
 
-    async def edit_interface(self, interface_name: str, config: str) -> None:
-        """Configure an interface."""
+    async def edit_interface(
+        self, interface_name: str, config: str, mode: EditMode = EditMode.MERGE
+    ) -> None:
+        """Apply an XML snippet that configures an interface.
 
-        print(f"Cisco IOS-XE - Editing ios interface {interface_name}")
+        The XML names the interface and the operation itself, so interface_name
+        and mode have no effect.
+        """
+        await self._session.edit_config(config)
 
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False

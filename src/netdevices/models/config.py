@@ -17,3 +17,10 @@ class DeviceConfig:
 
     format: ConfigFormat
     content: str
+
+
+class EditMode(StrEnum):
+    """How a new interface configuration treats the existing one."""
+
+    MERGE = "merge"
+    REPLACE = "replace"
