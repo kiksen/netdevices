@@ -1,6 +1,7 @@
 """Tests for the Cisco IOS adapter, with the sessions mocked out."""
 
 import asyncio
+from dataclasses import replace
 from unittest.mock import MagicMock
 
 import pytest
@@ -113,3 +114,43 @@ def test_edit_interface_rejects_xml() -> None:
         asyncio.run(CiscoIOS(session).edit_interface(interface))
 
     session.show.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("block", "content"),
+    [
+        (" description a\n shutdown", "description a\nshutdown"),
+        (
+            " vrrp 1\n  address-family ipv4\n shutdown",
+            "vrrp 1\n address-family ipv4\nshutdown",
+        ),
+        ("", ""),
+    ],
+)
+def test_get_interface_returns_the_block(block: str, content: str) -> None:
+    """Full name, device order and nested indentation are kept."""
+    lines = ["!", "interface GigabitEthernet1/0/1", *block.splitlines(), "end"]
+    session = _session_showing("\n".join(lines))
+
+    found = asyncio.run(CiscoIOS(session).get_interface("Gi1/0/1"))
+
+    assert found == InterfaceConfig("GigabitEthernet1/0/1", content)
+
+
+def test_get_interface_of_a_missing_one() -> None:
+    """An unknown interface is not an error."""
+    session = _session_showing(MISSING, failed=True)
+
+    assert asyncio.run(CiscoIOS(session).get_interface("Loopback9")) is None
+
+
+@pytest.mark.parametrize("mode", list(EditMode))
+def test_edit_interface_accepts_what_get_interface_returns(mode: EditMode) -> None:
+    """Writing back an unchanged interface sends nothing."""
+    device = CiscoIOS(_session_showing(SHOWN))
+    found = asyncio.run(device.get_interface("Gi1/0/1"))
+    assert found is not None
+
+    sent = asyncio.run(device.edit_interface(replace(found, mode=mode)))
+
+    assert sent == []

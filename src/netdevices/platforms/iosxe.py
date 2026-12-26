@@ -16,6 +16,10 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def close(self) -> None:
         await self._session.close()
 
+    async def get_interface(self, name: str) -> InterfaceConfig | None:
+        """Raise, reading a single interface over YANG is not implemented."""
+        raise NotImplementedError("IOS-XE reads no single interface, use get_config")
+
     async def edit_interface(self, interface: InterfaceConfig) -> list[str]:
         """Send the XML that configures an interface, without comparing it."""
         if interface.format is not DataFormat.XML:

@@ -10,6 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "httpx2>=2.18.1",
     "ntc-templates>=9.4.1",
+    "pydantic-settings>=2.16.4",
     "rich>=15.0.0",
     "scrapli>=2026.11.12",
     "textfsm>=2.1.2",
@@ -22,6 +23,9 @@ netdevices = "netdevices:main"
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
 
 [dependency-groups]
 dev = [

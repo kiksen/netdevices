@@ -55,3 +55,11 @@ def test_show_is_left_to_the_session() -> None:
     asyncio.run(CiscoIOSXE(session).show(["clock"]))
 
     session.show.assert_awaited_once_with(["clock"], DataFormat.CLI)
+
+
+def test_get_interface_is_not_implemented() -> None:
+    """The caller learns that IOS-XE cannot read a single interface."""
+    session = MagicMock(spec=NetconfYangSession)
+
+    with pytest.raises(NotImplementedError):
+        asyncio.run(CiscoIOSXE(session).get_interface("Gi1/0/1"))

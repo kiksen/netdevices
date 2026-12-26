@@ -3,6 +3,8 @@ import json
 import logging
 import sys
 
+from pydantic import ValidationError
+
 from netdevices.exceptions import NetdeviceError, NetdeviceTimeoutError
 from netdevices.models.config import DataFormat, EditMode, InterfaceConfig
 from netdevices.platforms.ios import CiscoIOS
@@ -11,6 +13,7 @@ from netdevices.ports.device import DeviceConnect, DeviceConnectEdit
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 from netdevices.sessions.ssh_cli_session import SshCliSession
+from netdevices.settings import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -52,12 +55,15 @@ async def show_example(device: CiscoIOS) -> None:
 
 async def main() -> None:
     """Print the configuration of the device."""
-    host = "devnetsandboxiosxec9k.cisco.com"
-    username = "christia"
-    password = "5Yta6#2_cVNVv"
+    settings = Settings()
     platform = "ios-ssh"
 
-    async with create_device(platform, host, username, password) as device:
+    async with create_device(
+        platform,
+        settings.host,
+        settings.username,
+        settings.password.get_secret_value(),
+    ) as device:
         config = await device.get_config()
         print(config.content)
 
@@ -82,7 +88,7 @@ async def main() -> None:
             await device.edit_interface(int)
 
             int_result = await device.show(
-                ["show running interface Gi1/0/5", "version", "rep topology"],
+                ["show cdp neigbours detail"],
                 output=DataFormat.JSON,
             )
 
@@ -91,6 +97,9 @@ async def main() -> None:
 
 try:
     asyncio.run(main())
+except ValidationError as err:
+    logger.error("Settings are incomplete, see .env.example: %s", err)
+    sys.exit(1)
 except NetdeviceTimeoutError as err:
     logger.error("Timeout: %s", err)
     sys.exit(1)

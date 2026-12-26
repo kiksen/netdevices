@@ -31,7 +31,12 @@ class CiscoIOS(DeviceConnectEdit):
 
         lines = [line for line in interface.content.splitlines() if line.strip()]
         wanted = {line.strip() for line in lines} - {"end"}
-        current = await self._interface_lines(interface.name)
+        found = await self.get_interface(interface.name)
+        current = (
+            None
+            if found is None
+            else {line.strip() for line in found.content.splitlines()}
+        )
 
         commands = [f"interface {interface.name}", *lines]
         if interface.mode is EditMode.REPLACE:
@@ -45,8 +50,12 @@ class CiscoIOS(DeviceConnectEdit):
         await self._session.edit_config("\n".join(commands))
         return commands
 
-    async def _interface_lines(self, name: str) -> set[str] | None:
-        """Return the config lines of an interface, None if it does not exist."""
+    async def get_interface(self, name: str) -> InterfaceConfig | None:
+        """Return the CLI config of an interface, None if it does not exist.
+
+        The name of the result is the full one, also if name is abbreviated. The
+        content holds the lines below "interface" in the order of the device.
+        """
         results = await self._session.show([f"running-config interface {name}"])
         (result,) = results.values()
         if result.failed:
@@ -55,10 +64,12 @@ class CiscoIOS(DeviceConnectEdit):
                 return None
             raise NetdeviceRpcError(f"reading interface {name} failed: {result.data}")
         # The device prints the full name, also if it was abbreviated.
-        block = re.search(r"^interface .*((?:\n .*)*)", result.data, re.MULTILINE)
+        block = re.search(r"^interface (\S+).*((?:\n .*)*)", result.data, re.MULTILINE)
         if block is None:
             raise NetdeviceReplyError(f"no configuration of interface {name} in reply")
-        return {line.strip() for line in block[1].split("\n")[1:]}
+        # One space is the indentation of the block, deeper levels keep theirs.
+        lines = [line.removeprefix(" ").rstrip() for line in block[2].split("\n")[1:]]
+        return InterfaceConfig(block[1], "\n".join(lines))
 
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False
