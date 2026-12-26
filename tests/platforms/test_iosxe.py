@@ -13,4 +13,6 @@ def test_edit_config_passes_the_snippet_on() -> None:
 
     asyncio.run(CiscoIOSXE(session).edit_config("<config>\n</config>"))
 
-    session.edit_config.assert_awaited_once_with("<config>\n</config>")
+    session.edit_config.assert_awaited_once_with(
+        "<config>\n</config>", continue_on_error=False
+    )

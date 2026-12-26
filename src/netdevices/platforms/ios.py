@@ -1,11 +1,10 @@
 from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
-from ..sessions.netconf_cli_session import NetconfCliSession
-from ..sessions.ssh_cli_session import SshCliSession
+from ..ports.session import ConfigSession
 
 
 class CiscoIOS(DeviceConnectEdit):
-    def __init__(self, session: NetconfCliSession | SshCliSession):
+    def __init__(self, session: ConfigSession):
         self._session = session
 
     async def open(self) -> None:

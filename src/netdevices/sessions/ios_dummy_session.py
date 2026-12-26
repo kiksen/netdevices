@@ -30,7 +30,9 @@ class IosDummySession:
         """Return dummy data, ignoring the filter."""
         return "get_config: is some ios dummy config dude!"
 
-    async def edit_config(self, config: str) -> None:
+    async def edit_config(
+        self, config: str, *, continue_on_error: bool = False
+    ) -> None:
         """Ignore the configuration snippet."""
 
     async def get_neighbours(self) -> dict[str, str]:

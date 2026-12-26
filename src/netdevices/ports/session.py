@@ -18,5 +18,7 @@ class ConfigSession(Protocol):
         """Return the running configuration."""
         ...
 
-    async def edit_config(self, config: str) -> None:
+    async def edit_config(
+        self, config: str, *, continue_on_error: bool = False
+    ) -> None:
         """Apply a configuration to the device."""

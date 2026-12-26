@@ -37,7 +37,9 @@ class DeviceConnectEdit(DeviceConnect):
         """Configure an interface or raise NetdeviceError."""
 
     @abstractmethod
-    async def edit_config(self, config: str) -> None:
+    async def edit_config(
+        self, config: str, *, continue_on_error: bool = False
+    ) -> None:
         """Apply a configuration to the device or raise NetdeviceError.
 
         The platform decides what config holds: CLI commands, one per line, or XML.

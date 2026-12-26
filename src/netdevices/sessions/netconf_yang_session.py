@@ -62,8 +62,13 @@ class NetconfYangSession(BaseNetconfSession):
             )
         return _pretty_data(self._check(result).result)
 
-    async def edit_config(self, config: str) -> None:
-        """Apply a configuration snippet to the running datastore."""
+    async def edit_config(
+        self, config: str, *, continue_on_error: bool = False
+    ) -> None:
+        """Apply a configuration snippet to the running datastore.
+
+        continue_on_error has no effect, it only matches the other sessions.
+        """
         conn = self._connection()
         with translate_errors(self._host, "edit-config"):
             result = await conn.edit_config_async(
