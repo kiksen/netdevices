@@ -1,8 +1,10 @@
 """Interface of the sessions a platform can work with."""
 
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
 
-from ..models.config import DeviceConfig
+from ..models.config import DataFormat, DeviceConfig
+from ..models.show import ShowResult
 
 
 class ConfigSession(ABC):
@@ -25,3 +27,13 @@ class ConfigSession(ABC):
         self, config: str, *, continue_on_error: bool = False
     ) -> None:
         """Apply a configuration to the device."""
+
+    @abstractmethod
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Run show commands and return their output, keyed by the full command.
+
+        The leading "show" of a command is optional. With DataFormat.JSON the data
+        is parsed with ntc-templates, it stays CLI text if there is no template.
+        """

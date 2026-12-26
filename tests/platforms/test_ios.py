@@ -5,12 +5,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from netdevices.exceptions import NetdeviceRpcError
 from netdevices.models.config import (
-    ConfigFormat,
-    DeviceConfig,
+    DataFormat,
     EditMode,
     InterfaceConfig,
 )
+from netdevices.models.show import ShowResult
 from netdevices.platforms.ios import CiscoIOS
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.ssh_cli_session import SshCliSession
@@ -31,56 +32,84 @@ def test_edit_config_passes_continue_on_error(
     )
 
 
-RUNNING = """interface Gi1/0/1
+SHOWN = """Building configuration...
+
+Current configuration : 60 bytes
+!
+interface GigabitEthernet1/0/1
  description a
  shutdown
-!
-interface Gi1/0/10
- description b
-!
-"""
+end"""
+MISSING = "      ^\n% Invalid input detected at '^' marker."
 RESET = ["default interface Gi1/0/1", "interface Gi1/0/1"]
 
 
+def _session_showing(data: str, failed: bool = False) -> MagicMock:
+    """Build a session whose show command answers with data."""
+    session = MagicMock(spec=NetconfCliSession)
+    session.show.return_value = {"show x": ShowResult(data, DataFormat.CLI, failed)}
+    return session
+
+
 @pytest.mark.parametrize(
-    ("name", "content", "mode", "expected"),
+    ("content", "mode", "expected"),
     [
-        ("Gi1/0/1", "shutdown", EditMode.MERGE, []),
-        ("Gi1/0/1", " description a\n\nshutdown\nend", EditMode.MERGE, []),
+        ("shutdown", EditMode.MERGE, []),
+        (" description a\n\nshutdown\nend", EditMode.MERGE, []),
         (
-            "Gi1/0/1",
             "shutdown\ndescription b",
             EditMode.MERGE,
             ["interface Gi1/0/1", "shutdown", "description b"],
         ),
-        ("Gi1/0/2", "shutdown", EditMode.MERGE, ["interface Gi1/0/2", "shutdown"]),
-        ("Gi1/0/1", "shutdown\ndescription a", EditMode.REPLACE, []),
-        ("Gi1/0/1", "shutdown", EditMode.REPLACE, [*RESET, "shutdown"]),
+        ("shutdown\ndescription a", EditMode.REPLACE, []),
+        ("shutdown", EditMode.REPLACE, [*RESET, "shutdown"]),
     ],
 )
 def test_edit_interface_sends_only_if_needed(
-    name: str, content: str, mode: EditMode, expected: list[str]
+    content: str, mode: EditMode, expected: list[str]
 ) -> None:
     """Nothing is sent if the interface already is as wanted."""
-    session = MagicMock(spec=NetconfCliSession)
-    session.get_config.return_value = DeviceConfig(ConfigFormat.CLI, RUNNING)
-    interface = InterfaceConfig(name, content, mode=mode)
+    session = _session_showing(SHOWN)
+    interface = InterfaceConfig("Gi1/0/1", content, mode=mode)
 
     sent = asyncio.run(CiscoIOS(session).edit_interface(interface))
 
     assert sent == expected
+    session.show.assert_awaited_once_with(["running-config interface Gi1/0/1"])
     if expected:
         session.edit_config.assert_awaited_once_with("\n".join(expected))
     else:
         session.edit_config.assert_not_awaited()
 
 
+@pytest.mark.parametrize("mode", list(EditMode))
+def test_edit_interface_creates_a_missing_one(mode: EditMode) -> None:
+    """A new interface is not reset first."""
+    session = _session_showing(MISSING, failed=True)
+    interface = InterfaceConfig("Loopback9", "shutdown", mode=mode)
+
+    sent = asyncio.run(CiscoIOS(session).edit_interface(interface))
+
+    assert sent == ["interface Loopback9", "shutdown"]
+
+
+def test_edit_interface_stops_if_reading_is_refused() -> None:
+    """Another error must not turn a replace into a merge."""
+    session = _session_showing("Command authorization failed", failed=True)
+    interface = InterfaceConfig("Gi1/0/1", "shutdown", mode=EditMode.REPLACE)
+
+    with pytest.raises(NetdeviceRpcError):
+        asyncio.run(CiscoIOS(session).edit_interface(interface))
+
+    session.edit_config.assert_not_awaited()
+
+
 def test_edit_interface_rejects_xml() -> None:
     """XML is refused before the device is contacted."""
     session = MagicMock(spec=NetconfCliSession)
-    interface = InterfaceConfig("Gi1/0/1", "<config/>", ConfigFormat.XML)
+    interface = InterfaceConfig("Gi1/0/1", "<config/>", DataFormat.XML)
 
     with pytest.raises(ValueError, match="CLI"):
         asyncio.run(CiscoIOS(session).edit_interface(interface))
 
-    session.get_config.assert_not_awaited()
+    session.show.assert_not_awaited()

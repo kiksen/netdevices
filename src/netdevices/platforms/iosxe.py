@@ -1,4 +1,4 @@
-from ..models.config import ConfigFormat, DeviceConfig, EditMode, InterfaceConfig
+from ..models.config import DataFormat, DeviceConfig, EditMode, InterfaceConfig
 from ..ports.device import DeviceConnectEdit
 from ..ports.session import ConfigSession
 
@@ -15,7 +15,7 @@ class CiscoIOSXE(DeviceConnectEdit):
 
     async def edit_interface(self, interface: InterfaceConfig) -> list[str]:
         """Send the XML that configures an interface, without comparing it."""
-        if interface.format is not ConfigFormat.XML:
+        if interface.format is not DataFormat.XML:
             raise ValueError("IOS-XE expects XML")
         if interface.mode is not EditMode.MERGE:
             raise ValueError('for XML, set operation="replace" inside the XML')

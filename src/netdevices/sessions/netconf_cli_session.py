@@ -8,8 +8,15 @@ from xml.sax.saxutils import escape
 from scrapli.netconf import DatastoreType, ErrorOption
 
 from ..exceptions import NetdeviceReplyError
-from ..models.config import ConfigFormat, DeviceConfig
-from .common import strip_commands, translate_errors
+from ..models.config import DataFormat, DeviceConfig
+from ..models.show import ShowResult
+from .common import (
+    check_output,
+    show_command,
+    show_result,
+    strip_commands,
+    translate_errors,
+)
 from .netconf_session import NC_NS, BaseNetconfSession
 
 
@@ -24,6 +31,35 @@ def _cli_text(reply: str) -> str:
         raise NetdeviceReplyError("reply contains no <cli-config-data-block>")
     return "".join(
         node.data for node in blocks[0].childNodes if isinstance(node, minidom.Text)
+    )
+
+
+def _show_responses(reply: str) -> list[str]:
+    """Return the outputs of a <cli-oper-data-block> reply in their order."""
+    try:
+        document = minidom.parseString(reply)
+    except ExpatError as err:
+        raise NetdeviceReplyError(f"reply is not valid XML: {err}") from err
+    return [
+        "".join(
+            node.data for node in item.childNodes if isinstance(node, minidom.Text)
+        ).strip("\n")
+        for item in document.getElementsByTagNameNS("*", "response")
+    ]
+
+
+def _show_payload(commands: Sequence[str]) -> str:
+    """Wrap show commands, which start with "show", into a get RPC."""
+    shows = "".join(
+        f"<show>{escape(command.removeprefix('show '))}</show>" for command in commands
+    )
+    # Without a text filter the device sends the whole configuration as well.
+    return (
+        "<get><filter><config-format-text-block><text-filter-spec>"
+        "| include ^NOTHING_MATCHES$"
+        "</text-filter-spec></config-format-text-block>"
+        f"<oper-data-format-text-block>{shows}</oper-data-format-text-block>"
+        "</filter></get>"
     )
 
 
@@ -54,7 +90,7 @@ class NetconfCliSession(BaseNetconfSession):
         with translate_errors(self._host, "get-config"):
             result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _cli_text(self._check(result).result)
-        return DeviceConfig(ConfigFormat.CLI, content)
+        return DeviceConfig(DataFormat.CLI, content)
 
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False
@@ -77,3 +113,22 @@ class NetconfCliSession(BaseNetconfSession):
                 error_option=error_option,
             )
         self._check(result)
+
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Run show commands with a single request, see ConfigSession.show."""
+        conn = self._connection()
+        check_output(output)
+        full = [show_command(command) for command in commands]
+        if not full:
+            return {}
+        with translate_errors(self._host, "show"):
+            result = await conn.raw_rpc_async(payload=_show_payload(full))
+        responses = _show_responses(self._check(result).result)
+        if len(responses) != len(full):
+            raise NetdeviceReplyError("reply does not answer every show command")
+        return {
+            command: show_result(command, text, output)
+            for command, text in zip(full, responses, strict=True)
+        }

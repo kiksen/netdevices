@@ -1,8 +1,10 @@
 import asyncio
+import json
 import logging
 import sys
 
 from netdevices.exceptions import NetdeviceError, NetdeviceTimeoutError
+from netdevices.models.config import DataFormat, EditMode, InterfaceConfig
 from netdevices.platforms.ios import CiscoIOS
 from netdevices.platforms.iosxe import CiscoIOSXE
 from netdevices.ports.device import DeviceConnect, DeviceConnectEdit
@@ -32,6 +34,22 @@ def create_device(
             raise ValueError(f"unknown platform: {platform}")
 
 
+async def show_example(device: CiscoIOS) -> None:
+    """Print show outputs as CLI text and filter one of them as JSON."""
+    # "show" is optional, the results are keyed by the full command.
+    results = await device.show(["clock", "show ip interface brief"])
+    for command, result in results.items():
+        print(f"### {command}\n{result.data}")
+
+    results = await device.show(["ip interface brief"], DataFormat.JSON)
+    brief = results["show ip interface brief"]
+    # Without a matching template the data stays CLI text.
+    if brief.format is DataFormat.JSON:
+        up = [row for row in json.loads(brief.data) if row["proto"] == "up"]
+        for row in up:
+            print(f"up: {row['interface']} {row['ip_address']}")
+
+
 async def main() -> None:
     """Print the configuration of the device."""
     host = "devnetsandboxiosxec9k.cisco.com"
@@ -43,6 +61,9 @@ async def main() -> None:
         config = await device.get_config()
         print(config.content)
 
+        if isinstance(device, CiscoIOS):
+            await show_example(device)
+
         clicommands = """
             ip access-list standard exe
             10 permit 10.1.1.0 0.0.0.255
@@ -50,6 +71,14 @@ async def main() -> None:
             """
         if isinstance(device, DeviceConnectEdit):
             await device.edit_config(clicommands)
+
+            int = InterfaceConfig(
+                "GigabitEthernet1/0/5",
+                "description hallo",
+                DataFormat.CLI,
+                EditMode.MERGE,
+            )
+            await device.edit_interface(int)
 
 
 try:

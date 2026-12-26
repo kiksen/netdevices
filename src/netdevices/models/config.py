@@ -4,18 +4,19 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 
-class ConfigFormat(StrEnum):
-    """Format of the configuration text."""
+class DataFormat(StrEnum):
+    """Format of a configuration or of command output."""
 
     XML = "xml"
     CLI = "cli"
+    JSON = "json"
 
 
 @dataclass(frozen=True, slots=True)
 class DeviceConfig:
     """Configuration of a device together with its format."""
 
-    format: ConfigFormat
+    format: DataFormat
     content: str
 
 
@@ -36,5 +37,5 @@ class InterfaceConfig:
 
     name: str
     content: str
-    format: ConfigFormat = ConfigFormat.CLI
+    format: DataFormat = DataFormat.CLI
     mode: EditMode = EditMode.MERGE

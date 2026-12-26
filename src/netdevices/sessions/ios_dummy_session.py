@@ -1,9 +1,12 @@
 """Dummy IOS session that answers without a device."""
 
+from collections.abc import Sequence
 from typing import Any
 
-from ..models.config import ConfigFormat, DeviceConfig
+from ..models.config import DataFormat, DeviceConfig
+from ..models.show import ShowResult
 from ..ports.session import ConfigSession
+from .common import show_command
 
 
 class IosDummySession(ConfigSession):
@@ -24,7 +27,7 @@ class IosDummySession(ConfigSession):
     async def get_config(self) -> DeviceConfig:
         """Return a dummy configuration."""
         return DeviceConfig(
-            ConfigFormat.CLI, "get_config: is some ios dummy config dude!"
+            DataFormat.CLI, "get_config: is some ios dummy config dude!"
         )
 
     async def get(self, subtree: str) -> str:
@@ -39,8 +42,11 @@ class IosDummySession(ConfigSession):
     async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbarn": "hier und dort aus der IosDummySession"}
 
-    async def show(self, commands: list[str]) -> dict[str, Any]:
-        return {
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Return canned output for a few commands, ignoring the format."""
+        canned = {
             "show version": """Cisco IOS Software, Version 15.2(7)E4
 Switch uptime is 5 weeks, 2 days""",
             "show cdp neighbors": """Device ID   Local Intrfce   Platform    Port ID
@@ -54,4 +60,10 @@ Interface: GigabitEthernet0/1,  Port ID (outgoing port): GigabitEthernet0/2
 Holdtime : 155 sec""",
             "show int status": """Port    Name     Status      Vlan   Duplex  Speed  Type
 Gi0/1   Uplink   connected   trunk  a-full  a-1000 10/100/1000BaseTX""",
+        }
+        return {
+            command: ShowResult(
+                canned.get(command, ""), DataFormat.CLI, command not in canned
+            )
+            for command in map(show_command, commands)
         }

@@ -2,7 +2,7 @@
 
 import asyncio
 
-from netdevices.models.config import ConfigFormat, DeviceConfig
+from netdevices.models.config import DataFormat, DeviceConfig
 from netdevices.sessions.ios_dummy_session import IosDummySession
 
 
@@ -20,6 +20,6 @@ def test_dummy_session_can_be_awaited() -> None:
 
     config, data = asyncio.run(run())
 
-    assert config.format is ConfigFormat.CLI
+    assert config.format is DataFormat.CLI
     assert "dummy config" in config.content
     assert "dummy config" in data

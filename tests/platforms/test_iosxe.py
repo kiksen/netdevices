@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from netdevices.models.config import ConfigFormat, EditMode, InterfaceConfig
+from netdevices.models.config import DataFormat, EditMode, InterfaceConfig
 from netdevices.platforms.iosxe import CiscoIOSXE
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 
@@ -24,7 +24,7 @@ def test_edit_config_passes_the_snippet_on() -> None:
 def test_edit_interface_passes_only_the_snippet_on() -> None:
     """The name is part of the XML, the session gets the XML alone."""
     session = MagicMock(spec=NetconfYangSession)
-    interface = InterfaceConfig("Gi1/0/1", "<config/>", ConfigFormat.XML)
+    interface = InterfaceConfig("Gi1/0/1", "<config/>", DataFormat.XML)
 
     asyncio.run(CiscoIOSXE(session).edit_interface(interface))
 
@@ -35,7 +35,7 @@ def test_edit_interface_passes_only_the_snippet_on() -> None:
     "interface",
     [
         InterfaceConfig("Gi1/0/1", "shutdown"),
-        InterfaceConfig("Gi1/0/1", "<config/>", ConfigFormat.XML, EditMode.REPLACE),
+        InterfaceConfig("Gi1/0/1", "<config/>", DataFormat.XML, EditMode.REPLACE),
     ],
 )
 def test_edit_interface_refuses_what_it_cannot_do(interface: InterfaceConfig) -> None:

@@ -1,12 +1,14 @@
 """NETCONF session for YANG modelled data."""
 
+from collections.abc import Sequence
 from xml.dom import Node, minidom
 from xml.parsers.expat import ExpatError
 
 from scrapli.netconf import DatastoreType, FilterType
 
 from ..exceptions import NetdeviceReplyError
-from ..models.config import ConfigFormat, DeviceConfig
+from ..models.config import DataFormat, DeviceConfig
+from ..models.show import ShowResult
 from .common import translate_errors
 from .netconf_session import NC_NS, BaseNetconfSession
 
@@ -51,7 +53,7 @@ class NetconfYangSession(BaseNetconfSession):
         with translate_errors(self._host, "get-config"):
             result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _pretty_data(self._check(result).result)
-        return DeviceConfig(ConfigFormat.XML, content)
+        return DeviceConfig(DataFormat.XML, content)
 
     async def get(self, subtree: str) -> str:
         """Return the data matching a subtree filter as indented <data> XML."""
@@ -75,3 +77,9 @@ class NetconfYangSession(BaseNetconfSession):
                 config=config, target=DatastoreType.RUNNING
             )
         self._check(result)
+
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Raise, NETCONF-YANG has no command line."""
+        raise NotImplementedError("NETCONF-YANG runs no show commands, use get")

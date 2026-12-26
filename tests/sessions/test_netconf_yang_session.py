@@ -11,7 +11,7 @@ from netdevices.exceptions import (
     NetdeviceReplyError,
     NetdeviceRpcError,
 )
-from netdevices.models.config import ConfigFormat
+from netdevices.models.config import DataFormat
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 
 REPLY = (
@@ -56,7 +56,7 @@ def _get_config(driver: MagicMock, reply: str) -> str:
     session = _session()
     asyncio.run(session.open())
     config = asyncio.run(session.get_config())
-    assert config.format is ConfigFormat.XML
+    assert config.format is DataFormat.XML
     return config.content
 
 

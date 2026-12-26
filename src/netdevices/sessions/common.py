@@ -1,9 +1,15 @@
 """Helpers shared by the sessions."""
 
+import json
+import re
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from typing import Final
 
+from ntc_templates.parse import (  # type: ignore[import-untyped]  # no types
+    ParsingException,
+    parse_output,
+)
 from scrapli.exceptions import FFIException, ScrapliException, TimeoutException
 
 from ..exceptions import (
@@ -12,6 +18,8 @@ from ..exceptions import (
     NetdeviceError,
     NetdeviceTimeoutError,
 )
+from ..models.config import DataFormat
+from ..models.show import ShowResult
 
 # scrapli reports most failures as OperationException, only the text tells them apart.
 _TIMEOUT_MARKERS: Final = ("timeoutexceeded", "timeout exceeded")
@@ -21,6 +29,11 @@ _AUTH_MARKERS: Final = (
     "authentication methods have failed",
     "seen multiple times",
     "permissiondenied",
+)
+_REJECTED: Final = re.compile(
+    r"^(% (Ambiguous|Incomplete|Unknown) command|% Invalid input"
+    r"|Command authorization failed)",
+    re.MULTILINE,
 )
 
 
@@ -61,3 +74,35 @@ def strip_commands(commands: Sequence[str]) -> list[str]:
     while lines and lines[-1].strip() in ("", "end"):
         lines.pop()
     return lines
+
+
+def show_command(command: str) -> str:
+    """Return the command starting with "show", whether it was given or not."""
+    # A line break would smuggle in a command that is not a show command.
+    if "\n" in command or "\r" in command:
+        raise ValueError("a show command must not contain line breaks")
+    words = command.split()
+    if words and words[0].lower() in ("sh", "sho", "show"):
+        words = words[1:]
+    if not words:
+        raise ValueError("empty show command")
+    return " ".join(["show", *words])
+
+
+def check_output(output: DataFormat) -> None:
+    """Raise if show output cannot be delivered in this format."""
+    if output is DataFormat.XML:
+        raise ValueError("show output is available as CLI or JSON")
+
+
+def show_result(command: str, text: str, output: DataFormat) -> ShowResult:
+    """Build the result of a show command in the wanted format, if possible."""
+    failed = _REJECTED.search(text) is not None
+    if output is DataFormat.JSON and not failed:
+        try:
+            rows = parse_output(platform="cisco_ios", command=command, data=text)
+        except ParsingException:
+            pass
+        else:
+            return ShowResult(json.dumps(rows), DataFormat.JSON, failed=False)
+    return ShowResult(text, DataFormat.CLI, failed)

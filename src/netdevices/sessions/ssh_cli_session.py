@@ -1,15 +1,23 @@
 """SSH session for the Cisco IOS command line."""
 
 import logging
+from collections.abc import Sequence
 
 from scrapli import AuthOptions, Cli, SessionOptions
 from scrapli.cli_result import Result
 from scrapli.exceptions import ScrapliException
 
 from ..exceptions import NetdeviceNotOpenError, NetdeviceRpcError
-from ..models.config import ConfigFormat, DeviceConfig
+from ..models.config import DataFormat, DeviceConfig
+from ..models.show import ShowResult
 from ..ports.session import ConfigSession
-from .common import strip_commands, translate_errors
+from .common import (
+    check_output,
+    show_command,
+    show_result,
+    strip_commands,
+    translate_errors,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +73,7 @@ class SshCliSession(ConfigSession):
         conn = self._connection()
         with translate_errors(self._host, "get-config"):
             result = await conn.send_input_async("show running-config")
-        return DeviceConfig(ConfigFormat.CLI, self._check(result).result)
+        return DeviceConfig(DataFormat.CLI, self._check(result).result)
 
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False
@@ -95,6 +103,21 @@ class SshCliSession(ConfigSession):
             )
         else:
             self._check(result)
+
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Run show commands one after the other, see ConfigSession.show."""
+        conn = self._connection()
+        check_output(output)
+        results = {}
+        for command in [show_command(command) for command in commands]:
+            with translate_errors(self._host, "show"):
+                reply = await conn.send_input_async(
+                    command, requested_mode="privileged_exec"
+                )
+            results[command] = show_result(command, reply.result, output)
+        return results
 
     def _connection(self) -> Cli:
         """Return the open connection or raise."""

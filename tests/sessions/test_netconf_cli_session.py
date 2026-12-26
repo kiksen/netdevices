@@ -8,7 +8,7 @@ import pytest
 from scrapli.netconf import ErrorOption
 
 from netdevices.exceptions import NetdeviceReplyError
-from netdevices.models.config import ConfigFormat, DeviceConfig
+from netdevices.models.config import DataFormat, DeviceConfig
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 
 NS = "urn:ietf:params:xml:ns:netconf:base:1.0"
@@ -44,7 +44,7 @@ def test_get_config_returns_cli_text(conn: MagicMock) -> None:
 
     config = asyncio.run(_open_session().get_config())
 
-    assert config == DeviceConfig(ConfigFormat.CLI, "!\nhostname a&b\n")
+    assert config == DeviceConfig(DataFormat.CLI, "!\nhostname a&b\n")
 
 
 def test_get_config_without_block_raises(conn: MagicMock) -> None:

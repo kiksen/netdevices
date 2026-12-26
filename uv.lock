@@ -331,6 +331,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx2" },
+    { name = "ntc-templates" },
     { name = "rich" },
     { name = "scrapli" },
 ]
@@ -345,6 +346,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "httpx2", specifier = ">=2.18.1" },
+    { name = "ntc-templates", specifier = ">=9.4.1" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scrapli", specifier = ">=2026.11.12" },
 ]
@@ -354,6 +356,18 @@ dev = [
     { name = "mypy", specifier = ">=2.5.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },
+]
+
+[[package]]
+name = "ntc-templates"
+version = "9.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "textfsm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5a/63/94d67fd2feefe215e8b5b58e4b1a9946aa3f678f8f7e27d8a917a1641810/ntc_templates-9.4.1.tar.gz", hash = "sha256:d0c9f54769f6c3bf14fcb649b05968cc2d5e254a47a7a2168bcba497ffa20b9b", size = 329117, upload-time = "2026-12-01T17:57:14.352Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/1f/a1faae54efee519afce1e5b4324859919c8e94991a177258df031ea15195/ntc_templates-9.4.1-py3-none-any.whl", hash = "sha256:318b48a3f5a5f1e6079209d84384669d0514ccf19761aea43aba08fc20a41d9a", size = 654156, upload-time = "2026-12-01T17:57:12.804Z" },
 ]
 
 [[package]]
@@ -457,6 +471,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d8/bb/79fa0681e9b06abe0f6a0b6c11b6ef5f05acb072a54088035d61013ebc21/scrapli-2026.11.12-py3-none-manylinux2014_aarch64.whl", hash = "sha256:fd2e6d9aa08c2a2753e0b016fef7603642b27a4a2cbeff97fb8666499922892c", size = 15647910, upload-time = "2026-11-12T18:03:19.094Z" },
     { url = "https://files.pythonhosted.org/packages/ff/1b/41eb7ff684c7c351f45b68142add8a9ea0a1aae688e7b9800994392f006d/scrapli-2026.11.12-py3-none-musllinux_1_1_aarch64.whl", hash = "sha256:be0095bf3b68b1a6116003c7b5a6855c3ec4ab1b32c5eebdee4a45f426140c39", size = 19968341, upload-time = "2026-11-12T18:03:21.278Z" },
     { url = "https://files.pythonhosted.org/packages/a9/e9/192714652e7e072ea23f9362092b9ad66ce43212107bea4dbaac72744285/scrapli-2026.11.12-py3-none-musllinux_1_1_x86_64.whl", hash = "sha256:cb11e85d44645fae9c5492b656164f39b14918b35d68b8a6c2c598565c77e494", size = 11343163, upload-time = "2026-11-12T18:03:23.377Z" },
+]
+
+[[package]]
+name = "textfsm"
+version = "2.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/10/328ac10f6ebb42c30daacd827d3f0e4f996f72c45e847e97b109b2a0225e/textfsm-2.1.2.tar.gz", hash = "sha256:7389383db9d85d05790fc0cc6a9cb925cd56b866776ff3d3db3e781247cf85fe", size = 58909, upload-time = "2026-12-10T23:47:32.919Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/41/a4/064536862b9228f034991648b1d92309cda21a973af260c3b0ef9367ecde/textfsm-2.1.2-py2.py3-none-any.whl", hash = "sha256:0039e9a831691d1606270eca25648b9f7f803e65f4efdd7b08e7c5632a940481", size = 44578, upload-time = "2026-12-10T23:47:31.747Z" },
 ]
 
 [[package]]

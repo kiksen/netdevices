@@ -10,7 +10,7 @@ from netdevices.exceptions import (
     NetdeviceNotOpenError,
     NetdeviceRpcError,
 )
-from netdevices.models.config import ConfigFormat, DeviceConfig
+from netdevices.models.config import DataFormat, DeviceConfig
 from netdevices.sessions.ssh_cli_session import SshCliSession
 
 
@@ -37,7 +37,7 @@ def test_get_config_returns_cli_text(conn: MagicMock) -> None:
 
     config = asyncio.run(_open_session().get_config())
 
-    assert config == DeviceConfig(ConfigFormat.CLI, "hostname a")
+    assert config == DeviceConfig(DataFormat.CLI, "hostname a")
     conn.send_input_async.assert_awaited_once_with("show running-config")
 
 
