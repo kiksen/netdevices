@@ -10,6 +10,7 @@ from scrapli.netconf_result import Result
 
 from ..exceptions import NetdeviceReplyError
 from ..models.config import ConfigFormat, DeviceConfig
+from .common import reject_line_breaks, strip_commands, translate_errors
 from .netconf_session import NC_NS, BaseNetconfSession
 
 
@@ -29,9 +30,7 @@ def _cli_text(reply: str) -> str:
 
 def _cli_payload(commands: Sequence[str]) -> str:
     """Wrap CLI commands into an edit-config payload."""
-    # A line break would smuggle in an additional command.
-    if any("\n" in command or "\r" in command for command in commands):
-        raise ValueError("a command must not contain line breaks")
+    reject_line_breaks(commands)
     lines = "".join(f"<cmd>{escape(command)}</cmd>" for command in commands)
     return f"<config><cli-config-data>{lines}</cli-config-data></config>"
 
@@ -46,7 +45,7 @@ class NetconfCliSession(BaseNetconfSession):
     async def get_config(self) -> DeviceConfig:
         """Return the running configuration as CLI text."""
         conn = self._connection()
-        with self._translate_errors("get-config"):
+        with translate_errors(self._host, "get-config"):
             result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _cli_text(self._check(result).result)
         return DeviceConfig(ConfigFormat.CLI, content)
@@ -54,8 +53,8 @@ class NetconfCliSession(BaseNetconfSession):
     async def edit_config(self, commands: Sequence[str]) -> Result:
         """Apply CLI commands to the running configuration."""
         conn = self._connection()
-        payload = _cli_payload(commands)
-        with self._translate_errors("edit-config"):
+        payload = _cli_payload([*strip_commands(commands), "end"])
+        with translate_errors(self._host, "edit-config"):
             result = await conn.edit_config_async(
                 config=payload, target=DatastoreType.RUNNING
             )

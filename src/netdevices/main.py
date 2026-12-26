@@ -8,6 +8,7 @@ from netdevices.platforms.iosxe import CiscoIOSXE
 from netdevices.ports.device import DeviceConnect, DeviceConnectEdit
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
+from netdevices.sessions.ssh_cli_session import SshCliSession
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,8 @@ def create_device(
     match platform:
         case "ios":
             return CiscoIOS(NetconfCliSession(host, username, password, port=22))
+        case "ios-ssh":
+            return CiscoIOS(SshCliSession(host, username, password))
         case "iosxe":
             return CiscoIOSXE(NetconfYangSession(host, username, password))
         case _:
@@ -35,11 +38,10 @@ async def main() -> None:
     async with create_device(platform, host, username, password) as device:
         config = await device.get_config()
         print(config.content)
-
-        clicommands = """ip access-list standard exe
-10 permit 10.1.1.1 0.0.0.255
-end
-"""
+        # no ip access-list standard exe
+        clicommands = """
+template test
+no description """
         await device.edit_config(clicommands.splitlines())
 
 

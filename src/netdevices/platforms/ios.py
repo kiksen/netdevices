@@ -3,10 +3,11 @@ from collections.abc import Sequence
 from ..models.config import DeviceConfig
 from ..ports.device import DeviceConnectEdit
 from ..sessions.netconf_cli_session import NetconfCliSession
+from ..sessions.ssh_cli_session import SshCliSession
 
 
 class CiscoIOS(DeviceConnectEdit):
-    def __init__(self, session: NetconfCliSession):
+    def __init__(self, session: NetconfCliSession | SshCliSession):
         self._session = session
 
     async def open(self) -> None:

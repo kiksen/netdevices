@@ -7,6 +7,7 @@ from scrapli.netconf import DatastoreType, FilterType
 
 from ..exceptions import NetdeviceReplyError
 from ..models.config import ConfigFormat, DeviceConfig
+from .common import translate_errors
 from .netconf_session import NC_NS, BaseNetconfSession
 
 
@@ -47,7 +48,7 @@ class NetconfYangSession(BaseNetconfSession):
     async def get_config(self, source: str = "running") -> DeviceConfig:
         """Return the running configuration as XML."""
         conn = self._connection()
-        with self._translate_errors("get-config"):
+        with translate_errors(self._host, "get-config"):
             result = await conn.get_config_async(source=DatastoreType.RUNNING)
         content = _pretty_data(self._check(result).result)
         return DeviceConfig(ConfigFormat.XML, content)
@@ -55,7 +56,7 @@ class NetconfYangSession(BaseNetconfSession):
     async def get(self, subtree: str) -> str:
         """Return the data matching a subtree filter as indented <data> XML."""
         conn = self._connection()
-        with self._translate_errors("get"):
+        with translate_errors(self._host, "get"):
             result = await conn.get_async(
                 filter_=subtree, filter_type=FilterType.SUBTREE
             )
@@ -64,7 +65,7 @@ class NetconfYangSession(BaseNetconfSession):
     async def edit_config(self, config: str) -> None:
         """Apply a configuration snippet to the running datastore."""
         conn = self._connection()
-        with self._translate_errors("edit-config"):
+        with translate_errors(self._host, "edit-config"):
             result = await conn.edit_config_async(
                 config=config, target=DatastoreType.RUNNING
             )
