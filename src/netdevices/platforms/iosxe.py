@@ -1,4 +1,7 @@
+from collections.abc import Sequence
+
 from ..models.config import DataFormat, DeviceConfig, EditMode, InterfaceConfig
+from ..models.show import ShowResult
 from ..ports.device import DeviceConnectEdit
 from ..ports.session import ConfigSession
 
@@ -34,3 +37,9 @@ class CiscoIOSXE(DeviceConnectEdit):
     async def get_config(self) -> DeviceConfig:
         """Return the running configuration."""
         return await self._session.get_config()
+
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Run show commands, which a NETCONF-YANG session refuses."""
+        return await self._session.show(commands, output)

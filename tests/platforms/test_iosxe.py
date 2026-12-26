@@ -46,3 +46,12 @@ def test_edit_interface_refuses_what_it_cannot_do(interface: InterfaceConfig) ->
         asyncio.run(CiscoIOSXE(session).edit_interface(interface))
 
     session.edit_config.assert_not_awaited()
+
+
+def test_show_is_left_to_the_session() -> None:
+    """The adapter hands commands and format through."""
+    session = MagicMock(spec=NetconfYangSession)
+
+    asyncio.run(CiscoIOSXE(session).show(["clock"]))
+
+    session.show.assert_awaited_once_with(["clock"], DataFormat.CLI)

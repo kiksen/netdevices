@@ -1,8 +1,9 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any, Self
 
-from ..models.config import DeviceConfig, InterfaceConfig
+from ..models.config import DataFormat, DeviceConfig, InterfaceConfig
+from ..models.show import ShowResult
 
 
 class NetconfSession:
@@ -29,6 +30,12 @@ class DeviceConnect(ABC):
 
     @abstractmethod
     async def get_config(self) -> DeviceConfig: ...
+
+    @abstractmethod
+    async def show(
+        self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
+    ) -> dict[str, ShowResult]:
+        """Run show commands, see ConfigSession.show."""
 
 
 class DeviceConnectEdit(DeviceConnect):

@@ -61,15 +61,16 @@ async def main() -> None:
         config = await device.get_config()
         print(config.content)
 
-        if isinstance(device, CiscoIOS):
-            await show_example(device)
+        # if isinstance(device, CiscoIOS):
+        #            await show_example(device)
 
-        clicommands = """
-            ip access-list standard exe
-            10 permit 10.1.1.0 0.0.0.255
-            20 permit 10.2.1.0 0.0.0.255
-            """
         if isinstance(device, DeviceConnectEdit):
+            clicommands = """
+                ip access-list standard exe
+                10 permit 10.1.1.0 0.0.0.255
+                20 permit 10.2.1.0 0.0.0.255
+                """
+
             await device.edit_config(clicommands)
 
             int = InterfaceConfig(
@@ -79,6 +80,12 @@ async def main() -> None:
                 EditMode.MERGE,
             )
             await device.edit_interface(int)
+
+            int_result = await device.show(
+                ["show running interface Gi1/0/5", "show version"]
+            )
+
+            print(len(int_result))
 
 
 try:
