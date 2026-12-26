@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from scrapli.netconf import ErrorOption
 
 from netdevices.exceptions import NetdeviceReplyError
 from netdevices.models.config import ConfigFormat, DeviceConfig
@@ -97,3 +98,18 @@ def test_edit_config_trims_blank_lines_and_appends_end(
     assert conn.edit_config_async.await_args.kwargs["config"] == (
         f"<config><cli-config-data>{lines}</cli-config-data></config>"
     )
+
+
+@pytest.mark.parametrize(
+    ("continue_on_error", "expected"),
+    [(False, ErrorOption.UNSET), (True, ErrorOption.CONTINUE_ON_ERROR)],
+)
+def test_edit_config_sets_error_option(
+    conn: MagicMock, continue_on_error: bool, expected: ErrorOption
+) -> None:
+    """The error option is only sent when asked for."""
+    conn.edit_config_async.return_value = MagicMock(failed=False)
+
+    asyncio.run(_open_session().edit_config(["a"], continue_on_error=continue_on_error))
+
+    assert conn.edit_config_async.await_args.kwargs["error_option"] == expected

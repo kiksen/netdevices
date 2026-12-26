@@ -14,6 +14,7 @@ from netdevices.exceptions import (
     NetdeviceReplyError,
     NetdeviceTimeoutError,
 )
+from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.netconf_yang_session import NetconfYangSession
 
 
@@ -93,3 +94,20 @@ def test_close_only_logs_errors(
     asyncio.run(session.close())
 
     assert "closing the session to r1 failed" in caplog.text
+
+
+@pytest.mark.parametrize("session_type", [NetconfCliSession, NetconfYangSession])
+@pytest.mark.parametrize(("kwargs", "seconds"), [({}, 30), ({"timeout": 90}, 90)])
+def test_open_sets_timeout(
+    session_type: type[NetconfCliSession | NetconfYangSession],
+    kwargs: dict[str, int],
+    seconds: int,
+) -> None:
+    """The timeout reaches the scrapli session options."""
+    with patch("netdevices.sessions.netconf_session.Netconf") as netconf:
+        netconf.return_value.open_async = AsyncMock()
+
+        asyncio.run(session_type("r1", "user", "secret", **kwargs).open())
+
+    options = netconf.call_args.kwargs["session_options"]
+    assert options.operation_timeout_s == seconds

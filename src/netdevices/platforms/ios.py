@@ -21,8 +21,14 @@ class CiscoIOS(DeviceConnectEdit):
 
         await self._session.edit_config("edit interface")
 
-    async def edit_config(self, commands: Sequence[str]) -> None:
-        await self._session.edit_config(commands)
+    async def edit_config(
+        self, commands: Sequence[str], *, continue_on_error: bool = False
+    ) -> None:
+        """Apply commands to the running configuration.
+
+        See the edit_config of the session for continue_on_error.
+        """
+        await self._session.edit_config(commands, continue_on_error=continue_on_error)
 
     async def get_neighbours(self) -> dict[str, str]:
         return await self._session.get_neighbours()

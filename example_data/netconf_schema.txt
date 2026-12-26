@@ -1,0 +1,131 @@
+CAT9k_AO#sh netconf schema
+New Name Space 'urn:ietf:params:xml:ns:netconf:base:1.0'
+<VirtualRootTag> [0, 1] required
+  <rpc-reply> [0, 1] required
+    <ok> [0, 1] required
+    <data> [0, 1] required
+    <rpc-error> [0, 1] required
+      <error-type> [0, 1] required
+      <error-tag> [0, 1] required
+      <error-severity> [0, 1] required
+      <error-app-tag> [0, 1] required
+      <error-path> [0, 1] required
+      <error-message> [0, 1] required
+      <error-info> [0, 1] required
+        <bad-attribute> [0, 1] required
+        <bad-element> [0, 1] required
+        <ok-element> [0, 1] required
+        <err-element> [0, 1] required
+        <noop-element> [0, 1] required
+        <bad-namespace> [0, 1] required
+        <session-id> [0, 1] required
+  <hello> [0, 1] required
+    <capabilities> 1 required
+      <capability> 1+ required
+  <rpc> [0, 1] required
+    <close-session> [0, 1] required
+    <commit> [0, 1] required
+      <confirmed> [0, 1] required
+      <confirm-timeout> [0, 1] required
+    <copy-config> [0, 1] required
+      <source> 1 required
+        <config> [0, 1] required
+          <cli-config-data> [0, 1] required
+            <cmd> 1+ required
+          <cli-config-data-block> [0, 1] required
+          <xml-config-data> [0, 1] required
+            <Device-Configuration> [0, 1] required
+              <> any subtree is allowed
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+      <target> 1 required
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+    <delete-config> [0, 1] required
+      <target> 1 required
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+    <discard-changes> [0, 1] required
+    <edit-config> [0, 1] required
+      <target> 1 required
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+      <default-operation> [0, 1] required
+      <test-option> [0, 1] required
+      <error-option> [0, 1] required
+      <config> 1 required
+        <cli-config-data> [0, 1] required
+          <cmd> 1+ required
+        <cli-config-data-block> [0, 1] required
+        <xml-config-data> [0, 1] required
+          <Device-Configuration> [0, 1] required
+            <> any subtree is allowed
+    <get> [0, 1] required
+      <filter> [0, 1] required
+        <config-format-text-cmd> [0, 1] required
+          <text-filter-spec> [0, 1] required
+        <config-format-text-block> [0, 1] required
+          <text-filter-spec> [0, 1] required
+        <config-format-xml> [0, 1] required
+        <oper-data-format-text-block> [0, 1] required
+          <show> 0+ required
+          <exec> 0+ required
+        <oper-data-format-xml> [0, 1] required
+          <show> 0+ required
+          <exec> 0+ required
+    <get-config> [0, 1] required
+      <source> 1 required
+        <config> [0, 1] required
+          <cli-config-data> [0, 1] required
+            <cmd> 1+ required
+          <cli-config-data-block> [0, 1] required
+          <xml-config-data> [0, 1] required
+            <Device-Configuration> [0, 1] required
+              <> any subtree is allowed
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+      <filter> [0, 1] required
+        <config-format-text-cmd> [0, 1] required
+          <text-filter-spec> [0, 1] required
+        <config-format-text-block> [0, 1] required
+          <text-filter-spec> [0, 1] required
+        <config-format-xml> [0, 1] required
+    <kill-session> [0, 1] required
+      <session-id> [0, 1] required
+    <lock> [0, 1] required
+      <target> 1 required
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+    <unlock> [0, 1] required
+      <target> 1 required
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+    <validate> [0, 1] required
+      <source> 1 required
+        <config> [0, 1] required
+          <cli-config-data> [0, 1] required
+            <cmd> 1+ required
+          <cli-config-data-block> [0, 1] required
+          <xml-config-data> [0, 1] required
+            <Device-Configuration> [0, 1] required
+              <> any subtree is allowed
+        <candidate> [0, 1] required
+        <running> [0, 1] required
+        <startup> [0, 1] required
+        <url> [0, 1] required
+    <notification-on> [0, 1] required
+    <notification-off> [0, 1] required
