@@ -334,6 +334,7 @@ dependencies = [
     { name = "ntc-templates" },
     { name = "rich" },
     { name = "scrapli" },
+    { name = "textfsm" },
 ]
 
 [package.dev-dependencies]
@@ -349,6 +350,7 @@ requires-dist = [
     { name = "ntc-templates", specifier = ">=9.4.1" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "scrapli", specifier = ">=2026.11.12" },
+    { name = "textfsm", specifier = ">=2.1.2" },
 ]
 
 [package.metadata.requires-dev]

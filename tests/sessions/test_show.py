@@ -83,3 +83,13 @@ def test_ssh_sends_one_command_after_the_other() -> None:
         "show clock", requested_mode="privileged_exec"
     )
     assert results == {"show clock": ShowResult("12:00", DataFormat.CLI, failed=False)}
+
+
+def test_json_stays_cli_if_the_template_fails() -> None:
+    """The running-config template rejects the output of a single interface."""
+    text = "Building configuration...\n!\ninterface GigabitEthernet1/0/5\nend"
+    command = "show running-config interface Gi1/0/5"
+
+    result = show_result(command, text, DataFormat.JSON)
+
+    assert result == ShowResult(text, DataFormat.CLI, failed=False)

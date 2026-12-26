@@ -11,6 +11,7 @@ from ntc_templates.parse import (  # type: ignore[import-untyped]  # no types
     parse_output,
 )
 from scrapli.exceptions import FFIException, ScrapliException, TimeoutException
+from textfsm import TextFSMError  # type: ignore[import-untyped]  # no types
 
 from ..exceptions import (
     NetdeviceAuthenticationError,
@@ -35,6 +36,8 @@ _REJECTED: Final = re.compile(
     r"|Command authorization failed)",
     re.MULTILINE,
 )
+# A template that does not fit the output raises TextFSMError, not ParsingException.
+_UNPARSABLE: Final = (ParsingException, TextFSMError)
 
 
 def _error_type(err: ScrapliException) -> type[NetdeviceError]:
@@ -101,7 +104,7 @@ def show_result(command: str, text: str, output: DataFormat) -> ShowResult:
     if output is DataFormat.JSON and not failed:
         try:
             rows = parse_output(platform="cisco_ios", command=command, data=text)
-        except ParsingException:
+        except _UNPARSABLE:
             pass
         else:
             return ShowResult(json.dumps(rows), DataFormat.JSON, failed=False)

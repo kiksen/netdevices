@@ -82,7 +82,8 @@ async def main() -> None:
             await device.edit_interface(int)
 
             int_result = await device.show(
-                ["show running interface Gi1/0/5", "show version"]
+                ["show running interface Gi1/0/5", "version", "rep topology"],
+                output=DataFormat.JSON,
             )
 
             print(len(int_result))
