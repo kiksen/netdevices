@@ -97,6 +97,20 @@ def test_get_config_without_data_raises(driver: MagicMock) -> None:
         _get_config(driver, reply)
 
 
+def test_get_config_passes_the_filter_on(driver: MagicMock) -> None:
+    """The subtree filter reaches get-config."""
+    driver.return_value.get_config_async.return_value = MagicMock(
+        failed=False, result=REPLY
+    )
+    session = _session()
+    asyncio.run(session.open())
+
+    asyncio.run(session.get_config("<native/>"))
+
+    kwargs = driver.return_value.get_config_async.await_args.kwargs
+    assert kwargs["filter_"] == "<native/>"
+
+
 def test_get_returns_pretty_data(driver: MagicMock) -> None:
     """The subtree filter is passed on and the reply is indented."""
     driver.return_value.get_async.return_value = MagicMock(failed=False, result=REPLY)

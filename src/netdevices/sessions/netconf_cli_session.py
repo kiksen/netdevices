@@ -114,6 +114,15 @@ class NetconfCliSession(BaseNetconfSession):
             )
         self._check(result)
 
+    async def write_mem(self) -> None:
+        """Copy the running configuration to the startup configuration."""
+        conn = self._connection()
+        with translate_errors(self._host, "copy-config"):
+            result = await conn.copy_config_async(
+                source=DatastoreType.RUNNING, target=DatastoreType.STARTUP
+            )
+        self._check(result)
+
     async def show(
         self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
     ) -> dict[str, ShowResult]:

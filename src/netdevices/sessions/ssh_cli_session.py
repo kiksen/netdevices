@@ -104,6 +104,19 @@ class SshCliSession(ConfigSession):
         else:
             self._check(result)
 
+    async def write_mem(self) -> None:
+        """Save the running configuration with "write memory"."""
+        conn = self._connection()
+        with translate_errors(self._host, "write memory"):
+            result = await conn.send_input_async(
+                "write memory", requested_mode="privileged_exec"
+            )
+        # Some failures are printed without a "%", so demand the success message.
+        if "[OK]" not in self._check(result).result:
+            raise NetdeviceRpcError(
+                f"saving on {self._host} failed: {result.result.strip()}"
+            )
+
     async def show(
         self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
     ) -> dict[str, ShowResult]:

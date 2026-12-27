@@ -36,6 +36,10 @@ class DeviceConnect(ABC):
     async def get_config(self) -> DeviceConfig: ...
 
     @abstractmethod
+    async def write_mem(self) -> None:
+        """Save the running configuration or raise NetdeviceError."""
+
+    @abstractmethod
     async def show(
         self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
     ) -> dict[str, ShowResult]:
@@ -47,7 +51,8 @@ class DeviceConnectEdit(DeviceConnect):
     async def edit_interface(self, interface: InterfaceConfig) -> list[str]:
         """Configure an interface or raise NetdeviceError.
 
-        Returns the lines sent to the device, none if nothing had to change.
+        Returns the lines describing the change, none if nothing changed. Which
+        lines these are depends on the platform.
         """
 
     @abstractmethod

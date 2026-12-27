@@ -39,6 +39,9 @@ class IosDummySession(ConfigSession):
     ) -> None:
         """Ignore the configuration snippet."""
 
+    async def write_mem(self) -> None:
+        """Pretend to save the configuration."""
+
     async def get_neighbours(self) -> dict[str, str]:
         return {"Nachbarn": "hier und dort aus der IosDummySession"}
 

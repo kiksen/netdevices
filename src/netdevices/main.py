@@ -6,35 +6,14 @@ import sys
 from pydantic import ValidationError
 
 from netdevices.exceptions import NetdeviceError, NetdeviceTimeoutError
+from netdevices.factory import create_device
 from netdevices.models.config import DataFormat, EditMode, InterfaceConfig
+from netdevices.models.platform import Platform
 from netdevices.platforms.ios import CiscoIOS
-from netdevices.platforms.iosxe import CiscoIOSXE
-from netdevices.ports.device import DeviceConnect, DeviceConnectEdit
-from netdevices.sessions.netconf_cli_session import NetconfCliSession
-from netdevices.sessions.netconf_yang_session import NetconfYangSession
-from netdevices.sessions.ssh_cli_session import SshCliSession
+from netdevices.ports.device import DeviceConnectEdit
 from netdevices.settings import Settings
 
 logger = logging.getLogger(__name__)
-
-
-def create_device(
-    platform: str, host: str, username: str, password: str, timeout: int = 15
-) -> DeviceConnect | DeviceConnectEdit:
-    """Build the platform together with its matching session."""
-    match platform:
-        case "ios":
-            return CiscoIOS(
-                NetconfCliSession(host, username, password, port=22, timeout=timeout)
-            )
-        case "ios-ssh":
-            return CiscoIOS(SshCliSession(host, username, password, timeout=timeout))
-        case "iosxe":
-            return CiscoIOSXE(
-                NetconfYangSession(host, username, password, timeout=timeout)
-            )
-        case _:
-            raise ValueError(f"unknown platform: {platform}")
 
 
 async def show_example(device: CiscoIOS) -> None:
@@ -56,7 +35,8 @@ async def show_example(device: CiscoIOS) -> None:
 async def main() -> None:
     """Print the configuration of the device."""
     settings = Settings()
-    platform = "ios-ssh"
+
+    platform = Platform.IOS_NETCONF
 
     async with create_device(
         platform,
@@ -65,7 +45,7 @@ async def main() -> None:
         settings.password.get_secret_value(),
     ) as device:
         config = await device.get_config()
-        print(config.content)
+        # print(config.content)
 
         # if isinstance(device, CiscoIOS):
         #            await show_example(device)
@@ -74,21 +54,24 @@ async def main() -> None:
             clicommands = """
                 ip access-list standard exe
                 10 permit 10.1.1.0 0.0.0.255
-                20 permit 10.2.1.0 0.0.0.255
+                20 permit 10.3.1.0 0.0.0.255
                 """
 
-            await device.edit_config(clicommands)
+            # await device.edit_config(clicommands, continue_on_error=True)
 
             int = InterfaceConfig(
                 "GigabitEthernet1/0/5",
-                "description hallo",
+                "description Elisabeth!!!\n \
+                switchport mode access\nend",
                 DataFormat.CLI,
                 EditMode.MERGE,
             )
-            await device.edit_interface(int)
+            result = await device.edit_interface(int)
+
+            print(result)
 
             int_result = await device.show(
-                ["show cdp neigbours detail"],
+                ["show cdp neighbors detail"],
                 output=DataFormat.JSON,
             )
 

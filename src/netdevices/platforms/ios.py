@@ -29,8 +29,10 @@ class CiscoIOS(DeviceConnectEdit):
         if interface.format is not DataFormat.CLI:
             raise ValueError("IOS expects CLI commands")
 
-        lines = [line for line in interface.content.splitlines() if line.strip()]
-        wanted = {line.strip() for line in lines} - {"end"}
+        lines = [
+            line.strip() for line in interface.content.splitlines() if line.strip()
+        ]
+        wanted = set(lines) - {"end"}
         found = await self.get_interface(interface.name)
         current = (
             None
@@ -79,6 +81,10 @@ class CiscoIOS(DeviceConnectEdit):
         See the edit_config of the session for continue_on_error.
         """
         await self._session.edit_config(config, continue_on_error=continue_on_error)
+
+    async def write_mem(self) -> None:
+        """Save the running configuration, see the session."""
+        await self._session.write_mem()
 
     async def get_neighbours(self) -> dict[str, str]:
         return await self._session.get_neighbours()

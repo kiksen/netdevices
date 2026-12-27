@@ -1,6 +1,8 @@
 """NETCONF session for YANG modelled data."""
 
+import asyncio
 from collections.abc import Sequence
+from typing import Final
 from xml.dom import Node, minidom
 from xml.parsers.expat import ExpatError
 
@@ -11,6 +13,10 @@ from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
 from .common import translate_errors
 from .netconf_session import NC_NS, BaseNetconfSession
+
+_SAVE_CONFIG: Final = '<save-config xmlns="http://cisco.com/yang/cisco-ia"/>'
+_SAVE_ATTEMPTS: Final = 5
+_SAVE_DELAY_S: Final = 5
 
 
 def _strip_indentation(element: minidom.Element) -> None:
@@ -47,11 +53,18 @@ def _pretty_data(reply: str) -> str:
 class NetconfYangSession(BaseNetconfSession):
     """NETCONF session exchanging YANG modelled XML."""
 
-    async def get_config(self, source: str = "running") -> DeviceConfig:
-        """Return the running configuration as XML."""
+    async def get_config(self, subtree: str = "") -> DeviceConfig:
+        """Return the running configuration as XML.
+
+        subtree is a subtree filter, without one the whole configuration is read.
+        """
         conn = self._connection()
         with translate_errors(self._host, "get-config"):
-            result = await conn.get_config_async(source=DatastoreType.RUNNING)
+            result = await conn.get_config_async(
+                source=DatastoreType.RUNNING,
+                filter_=subtree,
+                filter_type=FilterType.SUBTREE,
+            )
         content = _pretty_data(self._check(result).result)
         return DeviceConfig(DataFormat.XML, content)
 
@@ -76,6 +89,21 @@ class NetconfYangSession(BaseNetconfSession):
             result = await conn.edit_config_async(
                 config=config, target=DatastoreType.RUNNING
             )
+        self._check(result)
+
+    async def write_mem(self) -> None:
+        """Save the running configuration with the save-config RPC of cisco-ia.
+
+        A locked datastore is tried again, as another session may still hold it.
+        """
+        conn = self._connection()
+        for attempt in range(1, _SAVE_ATTEMPTS + 1):
+            with translate_errors(self._host, "save-config"):
+                result = await conn.raw_rpc_async(payload=_SAVE_CONFIG)
+            locked = result.failed and "locked" in str(result.rpc_errors)
+            if not locked or attempt == _SAVE_ATTEMPTS:
+                break
+            await asyncio.sleep(_SAVE_DELAY_S)
         self._check(result)
 
     async def show(

@@ -23,6 +23,10 @@ class ConfigSession(ABC):
         """Return the running configuration."""
 
     @abstractmethod
+    async def write_mem(self) -> None:
+        """Save the running configuration as startup configuration."""
+
+    @abstractmethod
     async def edit_config(
         self, config: str, *, continue_on_error: bool = False
     ) -> None:

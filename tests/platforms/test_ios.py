@@ -14,6 +14,7 @@ from netdevices.models.config import (
 )
 from netdevices.models.show import ShowResult
 from netdevices.platforms.ios import CiscoIOS
+from netdevices.ports.session import ConfigSession
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.ssh_cli_session import SshCliSession
 
@@ -59,6 +60,11 @@ def _session_showing(data: str, failed: bool = False) -> MagicMock:
         (" description a\n\nshutdown\nend", EditMode.MERGE, []),
         (
             "shutdown\ndescription b",
+            EditMode.MERGE,
+            ["interface Gi1/0/1", "shutdown", "description b"],
+        ),
+        (
+            "\n    shutdown  \n    description b\n    ",
             EditMode.MERGE,
             ["interface Gi1/0/1", "shutdown", "description b"],
         ),
@@ -154,3 +160,12 @@ def test_edit_interface_accepts_what_get_interface_returns(mode: EditMode) -> No
     sent = asyncio.run(device.edit_interface(replace(found, mode=mode)))
 
     assert sent == []
+
+
+def test_write_mem_is_left_to_the_session() -> None:
+    """The adapter only hands the request through."""
+    session = MagicMock(spec=ConfigSession)
+
+    asyncio.run(CiscoIOS(session).write_mem())
+
+    session.write_mem.assert_awaited_once_with()
