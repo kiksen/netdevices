@@ -104,6 +104,60 @@ class SshCliSession(ConfigSession):
         else:
             self._check(result)
 
+    async def edit_config_with_revert(self, config: str, minutes: int) -> None:
+        """Apply CLI commands which the device undoes unless they are confirmed.
+
+        The timer of minutes (1 to 120) starts before the first command and needs
+        the "archive" feature on the device. Call confirm_config in time, best
+        from a new session to prove that the device can still be reached. A
+        rejected command stops the others and raises, the timer keeps running.
+        The rollback affects the whole configuration, not only these commands.
+        """
+        if not 1 <= minutes <= 120:
+            raise ValueError("the revert timer takes 1 to 120 minutes")
+        conn = self._connection()
+        lines = strip_commands(config.splitlines())
+        if not lines:
+            return
+        with translate_errors(self._host, "edit-config"):
+            try:
+                entered = await conn.send_input_async(
+                    f"configure terminal revert timer {minutes}",
+                    requested_mode="privileged_exec",
+                )
+                # Without this message there is no timer, so nothing is changed.
+                self._expect(entered, "Rollback Confirmed Change: Backing up")
+                result = await conn.send_inputs_async(
+                    lines,
+                    requested_mode="configuration",
+                    stop_on_indicated_failure=True,
+                )
+            finally:
+                await conn.enter_mode_async("privileged_exec")
+        self._check(result)
+
+    async def confirm_config(self) -> None:
+        """Keep the changes of edit_config_with_revert, or raise if none wait."""
+        conn = self._connection()
+        with translate_errors(self._host, "configure confirm"):
+            result = await conn.send_input_async(
+                "configure confirm", requested_mode="privileged_exec"
+            )
+        # The device answers nothing on success and reports no failure either.
+        if self._check(result).result.strip().startswith("%"):
+            raise NetdeviceRpcError(
+                f"confirming on {self._host} failed: {result.result.strip()}"
+            )
+
+    async def revert_config(self) -> None:
+        """Undo unconfirmed changes now instead of waiting for the timer."""
+        conn = self._connection()
+        with translate_errors(self._host, "configure revert"):
+            result = await conn.send_input_async(
+                "configure revert now", requested_mode="privileged_exec"
+            )
+        self._expect(result, "Rollback Done")
+
     async def write_mem(self) -> None:
         """Save the running configuration with "write memory"."""
         conn = self._connection()
@@ -137,6 +191,13 @@ class SshCliSession(ConfigSession):
         if self._conn is None:
             raise NetdeviceNotOpenError(f"session to {self._host} is not open")
         return self._conn
+
+    def _expect(self, result: Result, message: str) -> None:
+        """Raise unless the device printed the message of success."""
+        if message not in self._check(result).result:
+            raise NetdeviceRpcError(
+                f"command on {self._host} failed: {result.result.strip()}"
+            )
 
     def _check(self, result: Result) -> Result:
         """Raise if the device rejected a command."""
