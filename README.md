@@ -153,6 +153,12 @@ await device.write_mem()
 
 This saves the whole running configuration, including changes made by others.
 
+## Ping (SSH only)
+
+```python
+print(await device.ping("10.0.0.1", source="Vlan1", count=5))
+```
+
 ## Revert timer (SSH only)
 
 The device undoes the changes unless they are confirmed in time. It needs the archive
@@ -163,7 +169,22 @@ archive
  path flash:/backup
 ```
 
-The functions belong to the session, not to the device:
+`apply_confirmed` changes the configuration and keeps it only if the device can
+still be reached:
+
+```python
+result = await device.apply_confirmed(
+    "interface Gi1/0/5\ndescription printer", minutes=2
+)
+print(result.status, result.detail)
+```
+
+It refuses to start while another timer is waiting, confirms from a new session and
+rolls back otherwise. Failures are reported in the `ChangeStatus`, they do not raise:
+`CONFIRMED`, `ABORTED` (nothing changed), `ROLLED_BACK`, `ROLLBACK_PENDING` (the
+timer will undo it) and `UNKNOWN` (connection lost, check before writing again).
+
+The single steps belong to the session:
 
 ```python
 from netdevices.sessions.ssh_cli_session import SshCliSession

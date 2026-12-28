@@ -3,6 +3,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
+from ..models.change import ChangeResult
 from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
 
@@ -41,3 +42,11 @@ class ConfigSession(ABC):
         The leading "show" of a command is optional. With DataFormat.JSON the data
         is parsed with ntc-templates, it stays CLI text if there is no template.
         """
+
+    async def ping(self, ip: str, source: str | None = None, count: int = 5) -> str:
+        """Ping an address from the device, not every session can."""
+        raise NotImplementedError(f"{type(self).__name__} cannot ping")
+
+    async def apply_confirmed(self, config: str, minutes: int = 2) -> ChangeResult:
+        """Change under a revert timer, not every session can."""
+        raise NotImplementedError(f"{type(self).__name__} has no revert timer")

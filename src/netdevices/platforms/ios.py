@@ -2,6 +2,7 @@ import re
 from collections.abc import Sequence
 
 from ..exceptions import NetdeviceReplyError, NetdeviceRpcError
+from ..models.change import ChangeResult
 from ..models.config import DataFormat, DeviceConfig, EditMode, InterfaceConfig
 from ..models.show import ShowResult
 from ..ports.device import DeviceConnectEdit
@@ -81,6 +82,14 @@ class CiscoIOS(DeviceConnectEdit):
         See the edit_config of the session for continue_on_error.
         """
         await self._session.edit_config(config, continue_on_error=continue_on_error)
+
+    async def apply_confirmed(self, config: str, minutes: int = 2) -> ChangeResult:
+        """Change under a revert timer (SSH only), see the session."""
+        return await self._session.apply_confirmed(config, minutes)
+
+    async def ping(self, ip: str, source: str | None = None, count: int = 5) -> str:
+        """Ping from the device (SSH only), see the session."""
+        return await self._session.ping(ip, source, count)
 
     async def write_mem(self) -> None:
         """Save the running configuration, see the session."""
