@@ -88,7 +88,7 @@ class CiscoIOS(DeviceConnectEdit):
         return await self._session.apply_confirmed(config, minutes)
 
     async def ping(self, ip: str, source: str | None = None, count: int = 5) -> str:
-        """Ping from the device (SSH only), see the session."""
+        """Ping from the device (not with NETCONF-YANG), see the session."""
         return await self._session.ping(ip, source, count)
 
     async def write_mem(self) -> None:

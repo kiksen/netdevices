@@ -2,9 +2,7 @@
 
 import copy
 import logging
-import re
 from collections.abc import Sequence
-from ipaddress import ip_address
 from typing import Final
 
 from scrapli import AuthOptions, Cli, SessionOptions
@@ -17,8 +15,9 @@ from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
 from ..ports.session import ConfigSession
 from .common import (
-    check_output,
-    show_command,
+    build_ping_command,
+    build_show_command,
+    check_for_cli_or_json_output,
     show_result,
     strip_commands,
     translate_errors,
@@ -28,8 +27,6 @@ logger = logging.getLogger(__name__)
 
 _TIMER_STATUS: Final = "show archive config rollback timer"
 _NO_TIMER: Final = "No Rollback Confirmed Change pending"
-# Letters, then a number like 1/0/5.10: no room for further ping options.
-_INTERFACE: Final = re.compile(r"[A-Za-z][A-Za-z-]*\d+(?:/\d+)*(?:\.\d+)?")
 
 
 class SshCliSession(ConfigSession):
@@ -120,18 +117,7 @@ class SshCliSession(ConfigSession):
         source is an interface name. Every lost packet takes about two seconds,
         which has to fit into the timeout of the session.
         """
-        # An IPv6 zone may hold any text, so it is not accepted.
-        if "%" in ip:
-            raise ValueError("IPv6 zone identifiers are not supported")
-        address = ip_address(ip)
-        if count < 1:
-            raise ValueError("count must be at least 1")
-        protocol = "ipv6 " if address.version == 6 else ""
-        command = f"ping {protocol}{address} repeat {count}"
-        if source is not None:
-            if not _INTERFACE.fullmatch(source):
-                raise ValueError(f"not an interface name: {source!r}")
-            command += f" source {source}"
+        command = build_ping_command(ip, source, count)
         conn = self._connection()
         with translate_errors(self._host, "ping"):
             result = await conn.send_input_async(
@@ -157,9 +143,9 @@ class SshCliSession(ConfigSession):
     ) -> dict[str, ShowResult]:
         """Run show commands one after the other, see ConfigSession.show."""
         conn = self._connection()
-        check_output(output)
+        check_for_cli_or_json_output(output)
         results = {}
-        for command in [show_command(command) for command in commands]:
+        for command in [build_show_command(command) for command in commands]:
             with translate_errors(self._host, "show"):
                 reply = await conn.send_input_async(
                     command, requested_mode="privileged_exec"

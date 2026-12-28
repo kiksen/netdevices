@@ -6,7 +6,7 @@ from typing import Any
 from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
 from ..ports.session import ConfigSession
-from .common import show_command
+from .common import build_show_command
 
 
 class IosDummySession(ConfigSession):
@@ -68,5 +68,5 @@ Gi0/1   Uplink   connected   trunk  a-full  a-1000 10/100/1000BaseTX""",
             command: ShowResult(
                 canned.get(command, ""), DataFormat.CLI, command not in canned
             )
-            for command in map(show_command, commands)
+            for command in map(build_show_command, commands)
         }

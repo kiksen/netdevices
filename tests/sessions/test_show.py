@@ -8,7 +8,7 @@ import pytest
 
 from netdevices.models.config import DataFormat
 from netdevices.models.show import ShowResult
-from netdevices.sessions.common import show_command, show_result
+from netdevices.sessions.common import build_show_command, show_result
 from netdevices.sessions.netconf_cli_session import NetconfCliSession
 from netdevices.sessions.ssh_cli_session import SshCliSession
 
@@ -19,14 +19,14 @@ Vlan1                  unassigned      YES NVRAM  up                    down"""
 @pytest.mark.parametrize("given", ["version", "show version", "sh  version"])
 def test_show_is_added_only_if_missing(given: str) -> None:
     """Every spelling ends up as the full command."""
-    assert show_command(given) == "show version"
+    assert build_show_command(given) == "show version"
 
 
 @pytest.mark.parametrize("given", ["", "show", "version\nreload"])
 def test_unusable_commands_are_refused(given: str) -> None:
     """Empty commands and hidden second lines are errors."""
     with pytest.raises(ValueError):
-        show_command(given)
+        build_show_command(given)
 
 
 def test_json_output_is_parsed() -> None:

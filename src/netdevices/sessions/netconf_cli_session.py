@@ -7,12 +7,14 @@ from xml.sax.saxutils import escape
 
 from scrapli.netconf import DatastoreType, ErrorOption
 
-from ..exceptions import NetdeviceReplyError
+from ..exceptions import NetdeviceReplyError, NetdeviceRpcError
 from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
 from .common import (
-    check_output,
-    show_command,
+    build_ping_command,
+    build_show_command,
+    check_for_cli_or_json_output,
+    is_rejected,
     show_result,
     strip_commands,
     translate_errors,
@@ -53,12 +55,22 @@ def _show_payload(commands: Sequence[str]) -> str:
     shows = "".join(
         f"<show>{escape(command.removeprefix('show '))}</show>" for command in commands
     )
+    return _oper_payload(shows)
+
+
+def _ping_payload(command: str) -> str:
+    """Wrap a ping command into a get RPC."""
+    return _oper_payload(f"<exec>{escape(command)}</exec>")
+
+
+def _oper_payload(elements: str) -> str:
+    """Wrap <show> or <exec> elements into a get RPC for operational data."""
     # Without a text filter the device sends the whole configuration as well.
     return (
         "<get><filter><config-format-text-block><text-filter-spec>"
         "| include ^NOTHING_MATCHES$"
         "</text-filter-spec></config-format-text-block>"
-        f"<oper-data-format-text-block>{shows}</oper-data-format-text-block>"
+        f"<oper-data-format-text-block>{elements}</oper-data-format-text-block>"
         "</filter></get>"
     )
 
@@ -114,6 +126,23 @@ class NetconfCliSession(BaseNetconfSession):
             )
         self._check(result)
 
+    async def ping(self, ip: str, source: str | None = None, count: int = 5) -> str:
+        """Ping an address from the device and return the output.
+
+        source is an interface name. Every lost packet takes about two seconds,
+        which has to fit into the timeout of the session.
+        """
+        command = build_ping_command(ip, source, count)
+        conn = self._connection()
+        with translate_errors(self._host, "ping"):
+            result = await conn.raw_rpc_async(payload=_ping_payload(command))
+        responses = _show_responses(self._check(result).result)
+        if len(responses) != 1:
+            raise NetdeviceReplyError("reply does not answer the ping command")
+        if is_rejected(responses[0]):
+            raise NetdeviceRpcError(f"ping on {self._host} failed: {responses[0]}")
+        return responses[0]
+
     async def write_mem(self) -> None:
         """Copy the running configuration to the startup configuration."""
         conn = self._connection()
@@ -128,8 +157,8 @@ class NetconfCliSession(BaseNetconfSession):
     ) -> dict[str, ShowResult]:
         """Run show commands with a single request, see ConfigSession.show."""
         conn = self._connection()
-        check_output(output)
-        full = [show_command(command) for command in commands]
+        check_for_cli_or_json_output(output)
+        full = [build_show_command(command) for command in commands]
         if not full:
             return {}
         with translate_errors(self._host, "show"):

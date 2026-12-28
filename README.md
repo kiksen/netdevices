@@ -153,7 +153,7 @@ await device.write_mem()
 
 This saves the whole running configuration, including changes made by others.
 
-## Ping (SSH only)
+## Ping (`IOS_SSH` and `IOS_NETCONF`)
 
 ```python
 print(await device.ping("10.0.0.1", source="Vlan1", count=5))
