@@ -70,9 +70,18 @@ async def main() -> None:
         # print(result)
         # [],
         int_result = await device.show(
-            ["show rep topology", "show cdp neighbors detail"],
+            ["show repx topology", "show cdp neighbors detail"],
             output=DataFormat.CLI,
         )
+
+        for key, value in int_result.items():
+            print("KEY ", key)
+
+            if value.failed:
+                print("Fehler man!")
+
+            if value.format == DataFormat.CLI:
+                print(value.data)
 
         print(len(int_result))
 
