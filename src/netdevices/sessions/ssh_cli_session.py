@@ -25,7 +25,7 @@ from .common import (
 
 logger = logging.getLogger(__name__)
 
-_TIMER_STATUS: Final = "show archive config rollback timer"
+
 _NO_TIMER: Final = "No Rollback Confirmed Change pending"
 
 
@@ -179,7 +179,9 @@ class SshCliSession(ConfigSession):
             raise ValueError("the revert timer takes 1 to 120 minutes")
         self._connection()
         if not strip_commands(config.splitlines()):
-            return ChangeResult(ChangeStatus.CONFIRMED, "nothing to change")
+            return ChangeResult(
+                ChangeStatus.CONFIRMED, "nothing to change - no commands passed"
+            )
         try:
             timer = await self._timer_status()
         except NetdeviceError as err:
@@ -201,6 +203,9 @@ class SshCliSession(ConfigSession):
     # Step 1: is a change already waiting?
     async def _timer_status(self) -> str:
         """Return what the device says about a waiting revert timer."""
+
+        _TIMER_STATUS: Final = "show archive config rollback timer"
+
         conn = self._connection()
         with translate_errors(self._host, "show"):
             result = await conn.send_input_async(
