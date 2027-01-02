@@ -7,10 +7,9 @@ from pydantic import ValidationError
 
 from netdevices.exceptions import NetdeviceError, NetdeviceTimeoutError
 from netdevices.factory import create_device
-from netdevices.models.config import DataFormat, EditMode, InterfaceConfig
+from netdevices.models.config import DataFormat
 from netdevices.models.platform import Platform
 from netdevices.platforms.ios import CiscoIOS
-from netdevices.ports.device import DeviceConnectEdit
 from netdevices.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -50,32 +49,32 @@ async def main() -> None:
         # if isinstance(device, CiscoIOS):
         #            await show_example(device)
 
-        if isinstance(device, DeviceConnectEdit):
-            clicommands = """
-                ip access-list standard exe
-                10 permit 10.1.1.0 0.0.0.255
-                20 permit 10.3.1.0 0.0.0.255
-                """
+        # if isinstance(device, DeviceConnectEdit):
+        #     clicommands = """
+        #         ip access-list standard exe
+        #         10 permit 10.1.1.0 0.0.0.255
+        #         20 permit 10.3.1.0 0.0.0.255
+        #         """
 
-            # await device.edit_config(clicommands, continue_on_error=True)
+        # await device.edit_config(clicommands, continue_on_error=True)
 
-            int = InterfaceConfig(
-                "GigabitEthernet1/0/5",
-                "description Elisabeth!!!\n \
-                switchport mode access\nend",
-                DataFormat.CLI,
-                EditMode.MERGE,
-            )
-            result = await device.edit_interface(int)
+        # int = InterfaceConfig(
+        #     "GigabitEthernet1/0/5",
+        #     "description Elisabeth!!!\n \
+        #     switchport mode access\nend",
+        #     DataFormat.CLI,
+        #     EditMode.MERGE,
+        # )
+        # result = await device.edit_interface(int)
 
-            print(result)
+        # print(result)
+        # [],
+        int_result = await device.show(
+            ["show rep topology", "show cdp neighbors detail"],
+            output=DataFormat.CLI,
+        )
 
-            int_result = await device.show(
-                ["show cdp neighbors detail"],
-                output=DataFormat.JSON,
-            )
-
-            print(len(int_result))
+        print(len(int_result))
 
 
 try:

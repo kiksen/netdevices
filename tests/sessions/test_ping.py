@@ -126,12 +126,13 @@ def test_netconf_ping_rejects_bad_input(netconf: MagicMock) -> None:
     [
         (("% Invalid input detected",), NetdeviceRpcError),
         ((), NetdeviceReplyError),
+        (("",), NetdeviceReplyError),
     ],
 )
 def test_netconf_ping_errors(
     netconf: MagicMock, responses: tuple[str, ...], error: type[Exception]
 ) -> None:
-    """A rejected command and a missing answer raise."""
+    """A rejected command and a missing or empty answer raise."""
     netconf.raw_rpc_async.return_value = _reply(*responses)
 
     with pytest.raises(error):

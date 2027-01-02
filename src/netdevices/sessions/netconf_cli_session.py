@@ -37,16 +37,22 @@ def _cli_text(reply: str) -> str:
 
 
 def _show_responses(reply: str) -> list[str]:
-    """Return the outputs of a <cli-oper-data-block> reply in their order."""
+    """Return one output per <item> of a <cli-oper-data-block> reply, in order.
+
+    An item without <response>, a command that printed nothing, gives "".
+    """
     try:
         document = minidom.parseString(reply)
     except ExpatError as err:
         raise NetdeviceReplyError(f"reply is not valid XML: {err}") from err
     return [
         "".join(
-            node.data for node in item.childNodes if isinstance(node, minidom.Text)
+            node.data
+            for response in item.getElementsByTagNameNS("*", "response")
+            for node in response.childNodes
+            if isinstance(node, minidom.Text)
         ).strip("\n")
-        for item in document.getElementsByTagNameNS("*", "response")
+        for item in document.getElementsByTagNameNS("*", "item")
     ]
 
 
@@ -137,7 +143,7 @@ class NetconfCliSession(BaseNetconfSession):
         with translate_errors(self._host, "ping"):
             result = await conn.raw_rpc_async(payload=_ping_payload(command))
         responses = _show_responses(self._check(result).result)
-        if len(responses) != 1:
+        if len(responses) != 1 or not responses[0]:
             raise NetdeviceReplyError("reply does not answer the ping command")
         if is_rejected(responses[0]):
             raise NetdeviceRpcError(f"ping on {self._host} failed: {responses[0]}")

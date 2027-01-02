@@ -69,6 +69,31 @@ def test_netconf_asks_for_all_commands_at_once() -> None:
     assert results["show blubb"].failed
 
 
+def test_netconf_item_without_response_is_empty() -> None:
+    """A command that printed nothing keeps its place with an empty output."""
+    reply = (
+        '<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0"><data>'
+        "<cli-oper-data-block><item><show>rep topology</show></item>"
+        "<item><show>cdp neighbors detail</show>"
+        "<response>\nTotal cdp entries displayed : 0</response></item>"
+        "</cli-oper-data-block></data></rpc-reply>"
+    )
+    with patch("netdevices.sessions.netconf_session.Netconf") as netconf:
+        conn = netconf.return_value
+        conn.open_async = AsyncMock()
+        conn.raw_rpc_async = AsyncMock(
+            return_value=MagicMock(failed=False, result=reply)
+        )
+        session = NetconfCliSession("r1", "user", "secret")
+        asyncio.run(session.open())
+        results = asyncio.run(session.show(["rep topology", "cdp neighbors detail"]))
+
+    assert results["show rep topology"] == ShowResult("", DataFormat.CLI, failed=False)
+    assert results["show cdp neighbors detail"].data == (
+        "Total cdp entries displayed : 0"
+    )
+
+
 def test_ssh_sends_one_command_after_the_other() -> None:
     """Every command is sent with its "show" in the privileged mode."""
     with patch("netdevices.sessions.ssh_cli_session.Cli") as cli:
