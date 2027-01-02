@@ -42,9 +42,6 @@ class IosDummySession(ConfigSession):
     async def write_mem(self) -> None:
         """Pretend to save the configuration."""
 
-    async def get_neighbours(self) -> dict[str, str]:
-        return {"Nachbarn": "hier und dort aus der IosDummySession"}
-
     async def show(
         self, commands: Sequence[str], output: DataFormat = DataFormat.CLI
     ) -> dict[str, ShowResult]:

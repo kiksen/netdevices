@@ -161,9 +161,6 @@ class CiscoIOSXE(DeviceConnectEdit):
         """Save the running configuration, see the session."""
         await self._session.write_mem()
 
-    async def get_neighbours(self) -> dict[str, str]:
-        return {"Nachbar": "hier und dort im schönen iOS-XE"}
-
     async def get_config(self) -> DeviceConfig:
         """Return the running configuration."""
         return await self._session.get_config()

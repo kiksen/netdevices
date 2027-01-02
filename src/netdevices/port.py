@@ -25,9 +25,6 @@ class DeviceConnect(ABC):
     @abstractmethod
     def edit_interface(self, interface_name: str, config: str) -> bool: ...
 
-    @abstractmethod
-    def get_neighbours(self) -> dict[str, str]: ...
-
 
 class CiscoIOS(DeviceConnect):
     def open(self):
@@ -42,9 +39,6 @@ class CiscoIOS(DeviceConnect):
 
         return True
 
-    def get_neighbours(self) -> dict[str, str]:
-        return {"Nachbar": "hier und dort im alten IOS"}
-
 
 class CiscoIOSXE(DeviceConnect):
     def open(self):
@@ -58,9 +52,6 @@ class CiscoIOSXE(DeviceConnect):
         print(f"Cisco IOS-XE - Editing ios interface {interface_name}")
 
         return True
-
-    def get_neighbours(self) -> dict[str, str]:
-        return {"Nachbar": "hier und dort im schönen iOS-XE"}
 
 
 print("Start")

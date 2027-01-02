@@ -26,9 +26,6 @@ class DeviceConnect(ABC):
         await self.close()
 
     @abstractmethod
-    async def get_neighbours(self) -> dict[str, str]: ...
-
-    @abstractmethod
     async def get_interface(self, name: str) -> InterfaceConfig | None:
         """Return the configuration of an interface, None if it does not exist."""
 

@@ -95,9 +95,6 @@ class CiscoIOS(DeviceConnectEdit):
         """Save the running configuration, see the session."""
         await self._session.write_mem()
 
-    async def get_neighbours(self) -> dict[str, str]:
-        return await self._session.get_neighbours()
-
     async def get_config(self) -> DeviceConfig:
         """Return the configuration."""
         return await self._session.get_config()
