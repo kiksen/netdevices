@@ -87,6 +87,22 @@ class CiscoIOS(DeviceConnectEdit):
         """Change under a revert timer (SSH only), see the session."""
         return await self._session.apply_confirmed(config, minutes)
 
+    async def get_revert_timer_status(self) -> str:
+        """Return the CLI output about the revert timer (SSH only)."""
+        return await self._session.get_revert_timer_status()
+
+    async def edit_config_with_revert(self, config: str, minutes: int) -> None:
+        """Change with the revert timer running (SSH only), see the session."""
+        await self._session.edit_config_with_revert(config, minutes)
+
+    async def confirm_config(self) -> None:
+        """Keep an unconfirmed change (SSH only), see the session."""
+        await self._session.confirm_config()
+
+    async def revert_config(self) -> None:
+        """Undo an unconfirmed change now (SSH only), see the session."""
+        await self._session.revert_config()
+
     async def ping(self, ip: str, source: str | None = None, count: int = 5) -> str:
         """Ping from the device (not with NETCONF-YANG), see the session."""
         return await self._session.ping(ip, source, count)

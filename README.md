@@ -184,25 +184,20 @@ rolls back otherwise. Failures are reported in the `ChangeStatus`, they do not r
 `CONFIRMED`, `ABORTED` (nothing changed), `ROLLED_BACK`, `ROLLBACK_PENDING` (the
 timer will undo it) and `UNKNOWN` (connection lost, check before writing again).
 
-The single steps belong to the session:
+The single steps are available too (SSH only):
 
 ```python
-from netdevices.sessions.ssh_cli_session import SshCliSession
-
 login = (settings.host, settings.username, settings.password.get_secret_value())
-session = SshCliSession(*login)
-await session.open()
-await session.edit_config_with_revert(
-    "interface Gi1/0/5\ndescription printer", minutes=5
-)
 
-# Confirm from a new session to prove that the device can still be reached.
-check = SshCliSession(*login)
-await check.open()
-await check.confirm_config()  # or: await check.revert_config()
+async with create_device(Platform.IOS_SSH, *login) as device:
+    await device.edit_config_with_revert(
+        "interface Gi1/0/5\ndescription printer", minutes=5
+    )
+    print(await device.get_revert_timer_status())  # CLI output of the device
 
-await check.close()
-await session.close()
+    # Confirm from a new session to prove that the device can still be reached.
+    async with create_device(Platform.IOS_SSH, *login) as check:
+        await check.confirm_config()  # or: await check.revert_config()
 ```
 
 - The rollback affects the whole configuration, not only your commands.

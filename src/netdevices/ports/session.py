@@ -50,3 +50,19 @@ class ConfigSession(ABC):
     async def apply_confirmed(self, config: str, minutes: int = 2) -> ChangeResult:
         """Change under a revert timer, not every session can."""
         raise NotImplementedError(f"{type(self).__name__} has no revert timer")
+
+    async def get_revert_timer_status(self) -> str:
+        """Return the state of the revert timer, not every session has one."""
+        raise NotImplementedError(f"{type(self).__name__} has no revert timer")
+
+    async def edit_config_with_revert(self, config: str, minutes: int) -> None:
+        """Change with the revert timer running, not every session can."""
+        raise NotImplementedError(f"{type(self).__name__} has no revert timer")
+
+    async def confirm_config(self) -> None:
+        """Keep an unconfirmed change, not every session can."""
+        raise NotImplementedError(f"{type(self).__name__} has no revert timer")
+
+    async def revert_config(self) -> None:
+        """Undo an unconfirmed change, not every session can."""
+        raise NotImplementedError(f"{type(self).__name__} has no revert timer")

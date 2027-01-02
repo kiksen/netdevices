@@ -169,3 +169,40 @@ def test_write_mem_is_left_to_the_session() -> None:
     asyncio.run(CiscoIOS(session).write_mem())
 
     session.write_mem.assert_awaited_once_with()
+
+
+@pytest.mark.parametrize(
+    ("method", "args"),
+    [
+        ("get_revert_timer_status", ()),
+        ("edit_config_with_revert", ("hostname a", 5)),
+        ("confirm_config", ()),
+        ("revert_config", ()),
+    ],
+)
+def test_revert_steps_are_left_to_the_session(
+    method: str, args: tuple[object, ...]
+) -> None:
+    """The adapter only hands the request through."""
+    session = MagicMock(spec=ConfigSession)
+
+    asyncio.run(getattr(CiscoIOS(session), method)(*args))
+
+    getattr(session, method).assert_awaited_once_with(*args)
+
+
+@pytest.mark.parametrize(
+    ("method", "args"),
+    [
+        ("get_revert_timer_status", ()),
+        ("edit_config_with_revert", ("hostname a", 5)),
+        ("confirm_config", ()),
+        ("revert_config", ()),
+    ],
+)
+def test_netconf_has_no_revert_steps(method: str, args: tuple[object, ...]) -> None:
+    """The single steps need the command line."""
+    device = CiscoIOS(NetconfCliSession("r1", "user", "secret"))
+
+    with pytest.raises(NotImplementedError):
+        asyncio.run(getattr(device, method)(*args))
