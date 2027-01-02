@@ -27,3 +27,7 @@ class NetdeviceRpcError(NetdeviceError):
 
 class NetdeviceReplyError(NetdeviceError):
     """The reply of the device is unusable."""
+
+
+class NetdeviceTimerPendingError(NetdeviceError):
+    """A revert timer is running, or the device could not say that none is."""

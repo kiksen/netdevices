@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from netdevices.exceptions import NetdeviceRpcError
+from netdevices.exceptions import NetdeviceRpcError, NetdeviceTimerPendingError
 from netdevices.sessions.ssh_cli_session import SshCliSession
 
 STARTED = "Rollback Confirmed Change: Backing up current running config to flash:/b"
@@ -38,26 +38,41 @@ def _session() -> SshCliSession:
 
 def test_timer_starts_before_the_commands(conn: MagicMock) -> None:
     """The mode is entered with the timer, then the commands follow."""
-    conn.send_input_async.return_value = _reply(STARTED)
+    conn.send_input_async.side_effect = [_reply(NOTHING), _reply(STARTED)]
 
     asyncio.run(_session().edit_config_with_revert("hostname a\nend", 5))
 
-    conn.send_input_async.assert_awaited_once_with(
-        "configure terminal revert timer 5", requested_mode="privileged_exec"
-    )
+    assert [call.args[0] for call in conn.send_input_async.await_args_list] == [
+        "show archive config rollback timer",
+        "configure terminal revert timer 5",
+    ]
     assert conn.send_inputs_async.await_args.args[0] == ["hostname a"]
     conn.enter_mode_async.assert_awaited_once_with("privileged_exec")
 
 
 def test_without_timer_nothing_is_changed(conn: MagicMock) -> None:
     """A missing confirmation of the timer stops before the commands."""
-    conn.send_input_async.return_value = _reply("%Archive not configured")
+    conn.send_input_async.side_effect = [
+        _reply(NOTHING),
+        _reply("%Archive not configured"),
+    ]
 
     with pytest.raises(NetdeviceRpcError, match="Archive"):
         asyncio.run(_session().edit_config_with_revert("hostname a", 5))
 
     conn.send_inputs_async.assert_not_awaited()
     conn.enter_mode_async.assert_awaited_once_with("privileged_exec")
+
+
+def test_pending_timer_blocks_the_change(conn: MagicMock) -> None:
+    """A waiting change is not extended."""
+    conn.send_input_async.return_value = _reply("Timer value: 2 min")
+
+    with pytest.raises(NetdeviceTimerPendingError, match="running"):
+        asyncio.run(_session().edit_config_with_revert("hostname a", 5))
+
+    conn.send_input_async.assert_awaited_once()
+    conn.send_inputs_async.assert_not_awaited()
 
 
 @pytest.mark.parametrize("minutes", [0, 121])

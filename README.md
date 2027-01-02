@@ -206,6 +206,8 @@ await session.close()
 ```
 
 - The rollback affects the whole configuration, not only your commands.
+- If a timer is already waiting, nothing is sent and `NetdeviceTimerPendingError`
+  is raised.
 - A rejected command raises and the timer keeps running.
 - Call `write_mem` only after confirming, nothing prevents it earlier.
 
@@ -213,7 +215,8 @@ await session.close()
 
 All errors derive from `netdevices.exceptions.NetdeviceError`:
 `NetdeviceConnectionError`, `NetdeviceAuthenticationError`, `NetdeviceTimeoutError`,
-`NetdeviceNotOpenError`, `NetdeviceRpcError` and `NetdeviceReplyError`.
+`NetdeviceNotOpenError`, `NetdeviceRpcError`, `NetdeviceReplyError` and
+`NetdeviceTimerPendingError`.
 Invalid arguments raise `ValueError`.
 
 ## Development

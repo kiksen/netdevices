@@ -9,7 +9,12 @@ from scrapli import AuthOptions, Cli, SessionOptions
 from scrapli.cli_result import Result
 from scrapli.exceptions import ScrapliException
 
-from ..exceptions import NetdeviceError, NetdeviceNotOpenError, NetdeviceRpcError
+from ..exceptions import (
+    NetdeviceError,
+    NetdeviceNotOpenError,
+    NetdeviceRpcError,
+    NetdeviceTimerPendingError,
+)
 from ..models.change import ChangeResult, ChangeStatus
 from ..models.config import DataFormat, DeviceConfig
 from ..models.show import ShowResult
@@ -156,12 +161,11 @@ class SshCliSession(ConfigSession):
     # ------------------------------------------------------------------
     # Guarded change (apply_confirmed)
     #
-    # 1. _timer_status              abort if a revert timer is waiting
-    # 2. edit_config_with_revert    apply, the device starts the timer
-    # 3. _confirm_from_new_session  prove that a new login works
-    # 4. confirm_config             keep the change
+    # 1. edit_config_with_revert    abort if a timer is waiting, else apply
+    # 2. _confirm_from_new_session  prove that a new login works
+    # 3. confirm_config             keep the change
     #
-    # If 2 to 4 fail: _after_rejection -> _roll_back -> revert_config.
+    # If 1 to 3 fail: _after_rejection -> _roll_back -> revert_config.
     # If that fails too, the device undoes the change when the timer ends.
     # ------------------------------------------------------------------
 
@@ -183,25 +187,17 @@ class SshCliSession(ConfigSession):
                 ChangeStatus.CONFIRMED, "nothing to change - no commands passed"
             )
         try:
-            timer = await self._timer_status()
-        except NetdeviceError as err:
-            return ChangeResult(ChangeStatus.ABORTED, str(err))
-        # A second change would be mixed up with the one already waiting.
-        if _NO_TIMER not in timer:
-            return ChangeResult(
-                ChangeStatus.ABORTED,
-                f"a revert timer is running or unclear: {timer.strip()}",
-            )
-        try:
             await self.edit_config_with_revert(config, minutes)
+        except NetdeviceTimerPendingError as err:
+            return ChangeResult(ChangeStatus.ABORTED, str(err))
         except NetdeviceRpcError as err:
             return await self._after_rejection(str(err))
         except NetdeviceError as err:
             return ChangeResult(ChangeStatus.UNKNOWN, str(err))
         return await self._confirm_from_new_session()
 
-    # Step 1: is a change already waiting?
-    async def _timer_status(self) -> str:
+    # Used by steps 1 and 2: is a change already waiting?
+    async def get_revert_timer_status(self) -> str:
         """Return what the device says about a waiting revert timer."""
 
         _TIMER_STATUS: Final = "show archive config rollback timer"
@@ -213,7 +209,7 @@ class SshCliSession(ConfigSession):
             )
         return result.result
 
-    # Step 2: apply the commands with the timer running.
+    # Step 1: apply the commands with the timer running.
     async def edit_config_with_revert(self, config: str, minutes: int) -> None:
         """Apply CLI commands which the device undoes unless they are confirmed.
 
@@ -222,6 +218,8 @@ class SshCliSession(ConfigSession):
         from a new session to prove that the device can still be reached. A
         rejected command stops the others and raises, the timer keeps running.
         The rollback affects the whole configuration, not only these commands.
+        Nothing is sent and NetdeviceTimerPendingError is raised if a timer is
+        already waiting or the device cannot be asked.
         """
         if not 1 <= minutes <= 120:
             raise ValueError("the revert timer takes 1 to 120 minutes")
@@ -229,6 +227,18 @@ class SshCliSession(ConfigSession):
         lines = strip_commands(config.splitlines())
         if not lines:
             return
+
+        # A second change would be mixed up with the one already waiting.
+        try:
+            timer = await self.get_revert_timer_status()
+        except NetdeviceError as err:
+            # Not an RPC error: that could roll back a timer we did not start.
+            raise NetdeviceTimerPendingError(str(err)) from err
+        if _NO_TIMER not in timer:
+            raise NetdeviceTimerPendingError(
+                f"a revert timer is running or unclear: {timer.strip()}"
+            )
+
         with translate_errors(self._host, "edit-config"):
             try:
                 entered = await conn.send_input_async(
@@ -246,7 +256,7 @@ class SshCliSession(ConfigSession):
                 await conn.enter_mode_async("privileged_exec")
         self._check(result)
 
-    # Step 3: log in again to prove the device is reachable.
+    # Step 2: log in again to prove the device is reachable.
     async def _confirm_from_new_session(self) -> ChangeResult:
         """
         Prove that a new login works and confirm the change with it.
@@ -257,7 +267,7 @@ class SshCliSession(ConfigSession):
         fresh._conn = None
         try:
             await fresh.open()
-            await fresh._timer_status()
+            await fresh.get_revert_timer_status()
         except NetdeviceError as err:
             await fresh.close()
             return await self._roll_back(f"new connection failed: {err}")
@@ -271,7 +281,7 @@ class SshCliSession(ConfigSession):
             await fresh.close()
         return ChangeResult(ChangeStatus.CONFIRMED)
 
-    # Step 4: stop the timer, the change stays.
+    # Step 3: stop the timer, the change stays.
     async def confirm_config(self) -> None:
         """Keep the changes of edit_config_with_revert, or raise if none wait."""
         conn = self._connection()
@@ -285,18 +295,18 @@ class SshCliSession(ConfigSession):
                 f"confirming on {self._host} failed: {result.result.strip()}"
             )
 
-    # Failure in step 2: was a timer started at all?
+    # Failure in step 1: was a timer started at all?
     async def _after_rejection(self, reason: str) -> ChangeResult:
         """Roll back if the rejected change left a timer running."""
         try:
-            timer = await self._timer_status()
+            timer = await self.get_revert_timer_status()
         except NetdeviceError as err:
             return ChangeResult(ChangeStatus.UNKNOWN, str(err))
         if _NO_TIMER in timer:
             return ChangeResult(ChangeStatus.ABORTED, reason)
         return await self._roll_back(reason)
 
-    # Failure in step 2 to 4: undo and report the status.
+    # Failure in step 1 to 3: undo and report the status.
     async def _roll_back(self, reason: str) -> ChangeResult:
         """Undo the change now, the timer is the fallback."""
         try:
@@ -307,7 +317,7 @@ class SshCliSession(ConfigSession):
             )
         return ChangeResult(ChangeStatus.ROLLED_BACK, reason)
 
-    # Undo now: restore the configuration from before step 2.
+    # Undo now: restore the configuration from before step 1.
     async def revert_config(self) -> None:
         """Undo unconfirmed changes now instead of waiting for the timer."""
         conn = self._connection()
